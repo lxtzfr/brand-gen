@@ -27,7 +27,7 @@ export const SOCIAL_NETWORKS: Record<SocialNetworkId, SocialNetworkInfo> = {
     fields: { tagline: { label: 'Tagline', limit: 120 }, overview: { label: 'About (overview)', limit: 2000 } },
   },
   discord: {
-    label: 'Discord', avatarRound: true, avatar: AVATARS.DISCORD, banner: SPECS.DISCORD_BANNER,
+    label: 'Discord server', avatarRound: true, avatar: AVATARS.DISCORD, banner: SPECS.DISCORD_BANNER,
     fields: { description: { label: 'Server description', limit: 120 } },
   },
   reddit: {

@@ -161,7 +161,6 @@ export function socialPreviewHtml(options: SocialPreviewOptions): string {
 <header><h1>${esc(options.name)} &mdash; social preview</h1>
 </header>
 <label class="float"><input type="checkbox" id="toggle" checked> Show hidden zones</label>
-<p class="intro">Per network: links to the page and its settings, the profile mock-ups (click a banner or a picture to download it), texts with their counter. Hatched = hidden or cropped by the network (dark hatch = cropped away); layouts are approximations (<code>src/zones.ts</code>).</p>
 ${extras}
 ${sections}
 <script>${PROFILE_SCRIPT}

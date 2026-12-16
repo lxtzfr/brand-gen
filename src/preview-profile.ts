@@ -74,7 +74,6 @@ export function profileCard(id: SocialNetworkId, profile: SocialProfile, mocks: 
 }
 
 export const PROFILE_CSS = `
-  .intro { margin: 0; color: #475569; max-width: 900px; }
   .note { margin: 0 0 8px; color: #475569; }
   .links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 16px; }
   .btn { padding: 4px 12px; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; color: #0f172a; text-decoration: none; font-weight: 600; font-size: 13px; }
