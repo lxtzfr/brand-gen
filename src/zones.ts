@@ -97,6 +97,7 @@ export const NETWORKS = {
     devices: {
       // measured on a boosted server 2026-12-17, viewport 1536: top of the channel list, 303x130, image cover-cropped
       // (centre); the server name header (49 px) sits over its top; only the list's top-left corner is rounded (12 px)
+      // Discord's own guidance (min 960x540 at 16:9, keep the top 48 px of the file simple) predates this crop: the hatching here is wider
       desktop: {
         label: 'channel list', box: { width: 303, height: 130 }, nameOnBanner: 'top', radius: [12, 0, 0, 0],
         overlays: [{ reason: 'server name', rect: { x: 0, y: 0, width: 303, height: 49 } }],
