@@ -120,7 +120,8 @@ const CSS = `
   body { margin: 0; padding: 32px; background: #f1f5f9; color: #0f172a; font: 14px/1.4 system-ui, sans-serif; }
   header { display: flex; align-items: center; gap: 24px; margin-bottom: 8px; }
   h1 { margin: 0; font-size: 28px; }
-  label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+  label.float { position: fixed; top: 16px; right: 16px; z-index: 10; display: flex; align-items: center; gap: 8px; cursor: pointer;
+    font-weight: 600; padding: 8px 14px; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); }
   section { margin-top: 64px; padding-top: 32px; border-top: 1px solid #cbd5e1; }
   h2 { margin: 0 0 12px; font-size: 24px; } h2 span, h4 span { margin-left: 8px; font: 12px monospace; color: #64748b; font-weight: 400; }
   h4 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #475569; }
@@ -158,7 +159,8 @@ export function socialPreviewHtml(options: SocialPreviewOptions): string {
 <style>${CSS}</style></head>
 <body class="zones">
 <header><h1>${esc(options.name)} &mdash; social preview</h1>
-<label><input type="checkbox" id="toggle" checked> Show hidden zones</label></header>
+</header>
+<label class="float"><input type="checkbox" id="toggle" checked> Show hidden zones</label>
 <p class="intro">Per network: links to the page and its settings, the profile mock-ups (click a banner or a picture to download it), texts with their counter. Hatched = hidden or cropped by the network (dark hatch = cropped away); layouts are approximations (<code>src/zones.ts</code>).</p>
 ${extras}
 ${sections}
