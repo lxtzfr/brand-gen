@@ -52,12 +52,12 @@ function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, a
   const padX = Math.max(0, (imgW - box.width) / 2), padY = Math.max(0, (imgH - box.height) / 2)
   const overlap = avatar?.overlap ?? 0
   const avatarHtml = avatar
-    ? `<div class="avatar${avatar.round ? ' round' : ''}" style="width:${avatar.size}px;height:${avatar.size}px;margin:${-overlap}px 0 0 ${avatar.left}px">${assets.avatar ? dl('avatar', `<img data-from="${network.id}-avatar" alt="">`) : ''}</div>`
+    ? `<div class="avatar${avatar.round ? ' round' : ''}" style="width:${avatar.size}px;height:${avatar.size}px;margin:${-Math.max(0, overlap)}px 0 0 ${avatar.left}px">${assets.avatar ? dl('avatar', `<img data-from="${network.id}-avatar" alt="">`) : ''}</div>`
     : ''
   const r = layout.radius ?? [12, 12, 12, 12]
   const nameOver = layout.nameOnBanner ? `<b class="over ${layout.nameOnBanner}">${esc(options.name)}</b>` : ''
   const head = avatar
-    ? `<div class="head" style="border-radius:${px([0, 0, r[2], r[3]])}">${avatarHtml}<div class="who"><b>${esc(options.name)}</b>${options.bio ? `<span>${esc(options.bio)}</span>` : ''}</div></div>`
+    ? `<div class="head" style="border-radius:${px([0, 0, r[2], r[3]])};padding-top:${Math.max(0, -overlap)}px">${avatarHtml}<div class="who"><b>${esc(options.name)}</b>${options.bio ? `<span>${esc(options.bio)}</span>` : ''}</div></div>`
     : ''
   return `<div class="variant">
   <h4>${esc(layout.label ?? device)} <span>${box.width}&times;${box.height}px</span></h4>
