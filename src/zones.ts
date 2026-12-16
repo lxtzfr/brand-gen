@@ -68,10 +68,11 @@ export const NETWORKS = {
     id: 'linkedin', label: 'LinkedIn page', banner: SPECS.LINKEDIN_BANNER, avatar: AVATARS.LINKEDIN,
     devices: {
       // measured on the live page 2026-12-16, viewport 1536: cover 804x134 (6:1); logo 128 px incl. its 4 px white border,
-      // 24 px from the cover's left, top 70 px down, so 64 px of it (48% of the height) sit over the cover
-      desktop: { box: { width: 804, height: 134 }, avatar: { size: 128, left: 24, overlap: 64, round: false } },
+      // 24 px from the cover's left, top 70 px down, so 64 px of it (48% of the height) sit over the cover; rechecked
+      // 2026-12-17: cover cropped "cover" (centre), card corners 8 px, the name under the logo
+      desktop: { box: { width: 804, height: 134 }, radius: [8, 8, 8, 8], nameBelow: true, avatar: { size: 128, left: 24, overlap: 64, round: false } },
       // LinkedIn mobile app: cover cropped to ~4:1 (centre), logo ~72 px (2026-12)
-      mobile:  { box: { width: 390, height: 98 }, avatar: { size: 72, left: 16, overlap: 36, round: false } },
+      mobile:  { box: { width: 390, height: 98 }, nameBelow: true, avatar: { size: 72, left: 16, overlap: 36, round: false } },
     },
   },
   youtube: {
