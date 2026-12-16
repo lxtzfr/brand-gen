@@ -55,8 +55,9 @@ export const NETWORKS = {
   x: {
     id: 'x', label: 'X / Twitter', banner: SPECS.TWITTER_BANNER, avatar: AVATARS.X,
     devices: {
-      // x.com profile column 600 px wide, header 3:1, photo 133 px 16 px from the left, half over it (public page, 2026-12)
-      desktop: { box: { width: 600, height: 200 }, avatar: { size: 133, left: 16, overlap: 67, round: true } },
+      // measured on the live page 2026-12-17, viewport 1536: header 598x199 (the whole 3:1 image, square corners); photo
+      // 142 px incl. its 4 px white ring, 16 px from the left, 72 px of it over the header
+      desktop: { box: { width: 598, height: 199 }, radius: [0, 0, 0, 0], avatar: { size: 142, left: 16, overlap: 72, round: true } },
       // X mobile app profile, ~390 px wide, header 3:1; photo ~80 px (2026-12)
       mobile:  { box: { width: 390, height: 130 }, avatar: { size: 80, left: 16, overlap: 40, round: true } },
     },
