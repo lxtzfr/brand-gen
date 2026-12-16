@@ -1,5 +1,5 @@
 import { esc, loadImage, type LoadedImage } from './html.js'
-import { SOCIAL_NETWORKS, profileLinks, resolveText, textLength, type SocialNetworkId, type SocialProfile } from './social.js'
+import { profileLinks, resolveText, textLength, type SocialNetworkId, type SocialProfile } from './social.js'
 
 const link = (href: string, label: string) => `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${label} &#8599;</a>`
 
