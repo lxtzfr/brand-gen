@@ -22,6 +22,8 @@ export interface DeviceLayout {
   overlays?: { reason: string; rect: Rect }[]
   /** Corner radii of the whole header in px, top-left, top-right, bottom-right, bottom-left; default 12 each. */
   radius?: [number, number, number, number]
+  /** The banner's own corner radii, when they differ from the header's (a banner rounded all round above the photo). */
+  bannerRadius?: [number, number, number, number]
   /** The name sits under the photo instead of to its right. */
   nameBelow?: boolean
   /** The network writes the display name over the banner, at its top or bottom left. */
@@ -98,9 +100,9 @@ export const NETWORKS = {
     id: 'reddit', label: 'Reddit community', banner: SPECS.REDDIT_BANNER, avatar: AVATARS.REDDIT,
     devices: {
       // read off a screenshot of reddit.com/r/<sub>/ 2026-12-17: banner 1340x160 (cover, centre: the 5:1 file loses top and
-      // bottom), corners ~8 px; icon ~106 px incl. its white ring, 22 px from the left, 43 px of it over the banner; the
+      // bottom), its 4 corners ~8 px (the bottom ones too, under the icon); icon ~106 px incl. its white ring, 22 px from the left, 43 px of it over the banner; the
       // name to its right, under the banner
-      desktop: { box: { width: 1340, height: 160 }, radius: [8, 8, 8, 8], avatar: { size: 106, left: 22, overlap: 43, round: true } },
+      desktop: { box: { width: 1340, height: 160 }, radius: [8, 8, 8, 8], bannerRadius: [8, 8, 8, 8], avatar: { size: 106, left: 22, overlap: 43, round: true } },
       // Reddit mobile: banner shown ~3:1, sides cropped (centre) (2026-12)
       mobile:  { box: { width: 390, height: 130 }, avatar: { size: 64, left: 16, overlap: 32, round: true } },
     },
