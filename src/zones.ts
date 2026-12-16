@@ -1,8 +1,7 @@
 import { SPECS, AVATARS, type AssetSpec } from './specs.js'
 import { recommendedPadding } from './layout.js'
 
-/** `card`: a profile card shown elsewhere in the app (e.g. Discord's server card in invites and the server profile). */
-export type Device = 'desktop' | 'mobile' | 'card'
+export type Device = 'desktop' | 'mobile'
 
 export interface Rect { x: number; y: number; width: number; height: number }
 
@@ -97,14 +96,12 @@ export const NETWORKS = {
     devices: {
       // measured on a boosted server 2026-12-17, viewport 1536: top of the channel list, 303x130, image cover-cropped
       // (centre); the server name header (49 px) sits over its top; only the list's top-left corner is rounded (12 px)
-      // Discord's own guidance (min 960x540 at 16:9, keep the top 48 px of the file simple) predates this crop: the hatching here is wider
+      // Discord's guidance (support article "Server Banners"): shown only there, min 960x540 at 16:9, the top 48 px of the file
+      // kept simple, no logo or text in the image; it predates this crop, so the hatching here is wider
       desktop: {
         label: 'channel list', box: { width: 303, height: 130 }, nameOnBanner: 'top', radius: [12, 0, 0, 0],
         overlays: [{ reason: 'server name', rect: { x: 0, y: 0, width: 303, height: 49 } }],
       },
-      // measured 2026-12-17 (server profile preview in the settings; same card in invites): banner 298x120, cover (centre);
-      // icon 64 px in a 3 px ring, 16 px from the left, 34 px of its 70 over the banner
-      card: { label: 'server card', box: { width: 298, height: 120 }, radius: [16, 16, 16, 16], avatar: { size: 70, left: 16, overlap: 34, round: false } },
     },
   },
 } as const satisfies Record<string, NetworkLayout>
@@ -153,7 +150,7 @@ export function layoutZones(network: NetworkLayout, device: Device): { reason: s
 }
 
 /** What the networks hide of a banner spec (matched by `spec.name`), in pixels of `spec`; every device unless given. */
-export function maskedZones(spec: AssetSpec, devices: Device[] = ['desktop', 'mobile', 'card']): MaskedZone[] {
+export function maskedZones(spec: AssetSpec, devices: Device[] = ['desktop', 'mobile']): MaskedZone[] {
   const out: MaskedZone[] = []
   for (const network of Object.values(NETWORKS) as NetworkLayout[]) {
     if (network.banner.name !== spec.name) continue
