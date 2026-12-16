@@ -57,7 +57,7 @@ const kit: SocialPreviewOptions = {
     },
     github: {
       avatar: png(AVATARS.GITHUB.name), banner: png(SPECS.GITHUB_SOCIAL_PREVIEW.name), handle: 'acme',
-      note: 'The social preview is set in each repository: Settings → Social preview.',
+      note: 'The social preview is set per repository, by an admin: Settings > General, "Social preview" section (scroll down).',
       texts: [{ field: 'bio', values: { en: 'Open-source anvils.', fr: 'Enclumes open source.' } }],
     },
     instagram: { avatar: png(AVATARS.INSTAGRAM.name), handle: 'acme', texts: [{ field: 'bio', values: { en: 'Anvils, daily.', fr: 'Des enclumes, tous les jours.' } }] },

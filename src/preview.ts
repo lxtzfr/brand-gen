@@ -124,7 +124,7 @@ const CSS = `
   section { margin-top: 64px; padding-top: 32px; border-top: 1px solid #cbd5e1; }
   h2 { margin: 0 0 12px; font-size: 24px; } h2 span, h4 span { margin-left: 8px; font: 12px monospace; color: #64748b; font-weight: 400; }
   h4 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #475569; }
-  .variants { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  .variants { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; } .variants + .variants { margin-top: 24px; }
   .stage { box-sizing: content-box; } body.zones .stage { padding: var(--pad); }
   .profile { background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px #cbd5e1; }
   .banner { position: relative; background: #e2e8f0; border-radius: 12px 12px 0 0; }
