@@ -82,7 +82,7 @@ function mocks(network: NetworkLayout, assets: SocialImages, options: SocialPrev
 function uncovered(id: SocialNetworkId, profile: SocialProfile, mockHtml: string): string {
   const shown = (kind: string) => mockHtml.includes(`class="dl" data-from="${id}-${kind}"`)
   const parts: string[] = []
-  if (profile.avatar && !shown('avatar')) {
+  if (profile.avatar && SOCIAL_NETWORKS[id].avatar && !shown('avatar')) {
     parts.push(`<div class="alone avatar${SOCIAL_NETWORKS[id].avatarRound ? ' round' : ''}"><a class="dl" data-from="${id}-avatar" title="Download the picture"><img data-from="${id}-avatar" alt=""></a></div>`)
   }
   if (profile.banner && !shown('banner')) {
@@ -96,7 +96,7 @@ function section(id: SocialNetworkId, profile: SocialProfile, options: SocialPre
   const layout = (NETWORKS as Record<string, NetworkLayout>)[id]
   const mockHtml = layout ? mocks(layout, profile, options) : ''
   return `<section id="${id}">
-<h2>${esc(info.label)} <span>${info.banner ? `${info.banner.width}&times;${info.banner.height} ${esc(info.bannerLabel ?? 'banner')} &middot; ` : ''}${info.avatar.width}&times;${info.avatar.height} picture</span></h2>
+<h2>${esc(info.label)} <span>${[info.banner && `${info.banner.width}&times;${info.banner.height} banner`, info.avatar && `${info.avatar.width}&times;${info.avatar.height} picture`].filter(Boolean).join(' &middot; ')}</span></h2>
 ${profileCard(id, profile, mockHtml + uncovered(id, profile, mockHtml), options.languages)}
 </section>`
 }

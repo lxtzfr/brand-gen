@@ -6,12 +6,11 @@ export interface FieldLimit { label: string; limit: number }
 
 export interface SocialNetworkInfo {
   label: string
-  avatar: AssetSpec
+  /** The profile picture; absent when the network shows none on the profile (a Discord server's channel list). */
+  avatar?: AssetSpec
   /** The network crops the picture to a circle. */
   avatarRound: boolean
   banner?: AssetSpec
-  /** What the banner is called on this network; default "banner". */
-  bannerLabel?: string
   /** Profile fields with a known character limit, by field key. */
   fields: Record<string, FieldLimit>
 }
@@ -29,7 +28,7 @@ export const SOCIAL_NETWORKS: Record<SocialNetworkId, SocialNetworkInfo> = {
     fields: { tagline: { label: 'Tagline', limit: 120 }, overview: { label: 'About (overview)', limit: 2000 } },
   },
   discord: {
-    label: 'Discord server', avatarRound: true, avatar: AVATARS.DISCORD, banner: SPECS.DISCORD_BANNER,
+    label: 'Discord server', avatarRound: false, banner: SPECS.DISCORD_BANNER,
     fields: { description: { label: 'Server description', limit: 120 } },
   },
   // A bot's profile: picture and banner on the Bot page of the developer portal, "About me" = the app's description.
@@ -46,7 +45,8 @@ export const SOCIAL_NETWORKS: Record<SocialNetworkId, SocialNetworkInfo> = {
     fields: { description: { label: 'Channel description', limit: 1000 } },
   },
   github: {
-    label: 'GitHub', avatarRound: true, avatar: AVATARS.GITHUB, banner: SPECS.GITHUB_SOCIAL_PREVIEW, bannerLabel: 'social preview (link cards; GitHub profiles have no banner)',
+    // GitHub profiles have no banner.
+    label: 'GitHub', avatarRound: true, avatar: AVATARS.GITHUB,
     fields: { bio: { label: 'Profile / organization bio', limit: 160 }, repoDescription: { label: 'Repository description', limit: 350 } },
   },
   instagram: { label: 'Instagram', avatarRound: true, avatar: AVATARS.INSTAGRAM, fields: { bio: { label: 'Bio', limit: 150 }, name: { label: 'Name', limit: 30 } } },
@@ -96,7 +96,7 @@ const LINKS: Record<SocialNetworkId, (ids: SocialIds) => ProfileLinks> = {
       : { edit: 'https://studio.youtube.com', editHint: 'Customization > Profile in Studio' }),
   }),
   reddit: ({ handle }) => handle
-    ? { view: `https://reddit.com/r/${enc(clean(handle))}`, edit: `https://www.reddit.com/mod/${enc(clean(handle))}/settings` }
+    ? { view: `https://www.reddit.com/r/${enc(clean(handle))}/`, edit: `https://www.reddit.com/mod/${enc(clean(handle))}/settings` }
     : {},
   discord: ({ invite }) => ({
     ...(invite && { view: /^https?:/.test(invite) ? invite : `https://discord.gg/${enc(invite)}` }),

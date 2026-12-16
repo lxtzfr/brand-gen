@@ -97,8 +97,10 @@ export const NETWORKS = {
   reddit: {
     id: 'reddit', label: 'Reddit community', banner: SPECS.REDDIT_BANNER, avatar: AVATARS.REDDIT,
     devices: {
-      // reddit.com community header, banner 5:1 at ~960 px, icon 72 px, 16 px from the left, half over the banner (2026-12)
-      desktop: { box: { width: 960, height: 192 }, avatar: { size: 72, left: 16, overlap: 36, round: true } },
+      // read off a screenshot of reddit.com/r/<sub>/ 2026-12-17: banner 1340x160 (cover, centre: the 5:1 file loses top and
+      // bottom), corners ~8 px; icon ~106 px incl. its white ring, 22 px from the left, 43 px of it over the banner; the
+      // name to its right, under the banner
+      desktop: { box: { width: 1340, height: 160 }, radius: [8, 8, 8, 8], avatar: { size: 106, left: 22, overlap: 43, round: true } },
       // Reddit mobile: banner shown ~3:1, sides cropped (centre) (2026-12)
       mobile:  { box: { width: 390, height: 130 }, avatar: { size: 64, left: 16, overlap: 32, round: true } },
     },

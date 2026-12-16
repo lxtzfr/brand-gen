@@ -51,13 +51,12 @@ const kit: SocialPreviewOptions = {
       texts: [{ field: 'description', values: { en: 'Share your Acme builds and near misses.', fr: 'Partagez vos montages Acme et vos accidents évités.' } }],
     },
     discord: {
-      banner: png(SPECS.DISCORD_BANNER.name), avatar: png(AVATARS.DISCORD.name), invite: 'acme-invite',
+      banner: png(SPECS.DISCORD_BANNER.name), invite: 'acme-invite',
       note: 'Banner needs boost level 2.',
       texts: [{ field: 'description', values: { en: 'Help, builds and ideas around Acme products.', fr: 'Aide, montages et idées autour des produits Acme.' } }],
     },
     github: {
-      avatar: png(AVATARS.GITHUB.name), banner: png(SPECS.GITHUB_SOCIAL_PREVIEW.name), handle: 'acme',
-      note: 'The social preview is set per repository, by an admin: Settings > General, "Social preview" section (scroll down).',
+      avatar: png(AVATARS.GITHUB.name), handle: 'acme',
       texts: [{ field: 'bio', values: { en: 'Open-source anvils.', fr: 'Enclumes open source.' } }],
     },
     instagram: { avatar: png(AVATARS.INSTAGRAM.name), handle: 'acme', texts: [{ field: 'bio', values: { en: 'Anvils, daily.', fr: 'Des enclumes, tous les jours.' } }] },
