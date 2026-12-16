@@ -61,7 +61,7 @@ function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, a
     : ''
   return `<div class="variant">
   <h4>${esc(layout.label ?? device)} <span>${box.width}&times;${box.height}px</span></h4>
-  <div class="stage" style="padding:${padY}px ${padX}px">
+  <div class="stage" style="--pad:${padY}px ${padX}px">
     <div class="profile" style="width:${box.width}px;border-radius:${px(r)}">
       <div class="banner" style="height:${box.height}px;border-radius:${px(head && overlap > 0 ? [r[0], r[1], 0, 0] : r)}"><div class="shot"><div class="full" style="width:${imgW}px;height:${imgH}px;left:${-v.x * imgW}px;top:${-v.y * imgH}px">${assets.banner ? dl('banner', bannerImg + zones) : zones}</div></div>${nameOver}</div>
       ${head}
@@ -128,7 +128,7 @@ const CSS = `
   h2 { margin: 0 0 12px; font-size: 24px; } h2 span, h4 span { margin-left: 8px; font: 12px monospace; color: #64748b; font-weight: 400; }
   h4 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #475569; }
   .variants { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
-  .stage { box-sizing: content-box; }
+  .stage { box-sizing: content-box; } body.zones .stage { padding: var(--pad); }
   .profile { background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px #cbd5e1; }
   .banner { position: relative; background: #e2e8f0; border-radius: 12px 12px 0 0; }
   .shot { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
