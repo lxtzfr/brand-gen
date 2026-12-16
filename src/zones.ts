@@ -1,7 +1,8 @@
 import { SPECS, AVATARS, type AssetSpec } from './specs.js'
 import { recommendedPadding } from './layout.js'
 
-export type Device = 'desktop' | 'mobile'
+/** `card`: a profile card shown elsewhere in the app (e.g. Discord's server card in invites and the server profile). */
+export type Device = 'desktop' | 'mobile' | 'card'
 
 export interface Rect { x: number; y: number; width: number; height: number }
 
@@ -10,6 +11,8 @@ export interface MaskedZone { device: Device; reason: string; rect: Rect }
 
 /** How one network shows a profile header on one device. Lengths are CSS pixels of the real page. */
 export interface DeviceLayout {
+  /** What the preview calls this view; default the device. */
+  label?: string
   /** The banner as displayed. */
   box: { width: number; height: number }
   /** Part of the uploaded image the box shows (fractions); default: a centred "cover" crop. */
@@ -18,8 +21,8 @@ export interface DeviceLayout {
   avatar?: { size: number; left: number; overlap: number; round: boolean }
   /** Other things drawn over the banner (px of the box), e.g. a server name. */
   overlays?: { reason: string; rect: Rect }[]
-  /** The network writes the display name over the banner's bottom left. */
-  nameOnBanner?: boolean
+  /** The network writes the display name over the banner, at its top or bottom left. */
+  nameOnBanner?: 'top' | 'bottom'
 }
 
 export interface NetworkLayout {
@@ -90,11 +93,15 @@ export const NETWORKS = {
   discord: {
     id: 'discord', label: 'Discord server', banner: SPECS.DISCORD_BANNER, avatar: AVATARS.DISCORD,
     devices: {
-      // Top of the channel list, 240 px wide, 16:9; the server name is drawn over a gradient on the bottom (2026-12)
+      // measured on a boosted server 2026-12-17, viewport 1536: top of the channel list, 303x130, image cover-cropped
+      // (centre); the server name header (49 px) sits over its top
       desktop: {
-        box: { width: 240, height: 135 }, nameOnBanner: true,
-        overlays: [{ reason: 'server name and gradient', rect: { x: 0, y: 87, width: 240, height: 48 } }],
+        label: 'channel list', box: { width: 303, height: 130 }, nameOnBanner: 'top',
+        overlays: [{ reason: 'server name', rect: { x: 0, y: 0, width: 303, height: 49 } }],
       },
+      // measured 2026-12-17 (server profile preview in the settings; same card in invites): banner 298x120, cover (centre);
+      // icon 64 px in a 3 px ring, 16 px from the left, 34 px of its 70 over the banner
+      card: { label: 'server card', box: { width: 298, height: 120 }, avatar: { size: 70, left: 16, overlap: 34, round: false } },
     },
   },
 } as const satisfies Record<string, NetworkLayout>
@@ -143,7 +150,7 @@ export function layoutZones(network: NetworkLayout, device: Device): { reason: s
 }
 
 /** What the networks hide of a banner spec (matched by `spec.name`), in pixels of `spec`; every device unless given. */
-export function maskedZones(spec: AssetSpec, devices: Device[] = ['desktop', 'mobile']): MaskedZone[] {
+export function maskedZones(spec: AssetSpec, devices: Device[] = ['desktop', 'mobile', 'card']): MaskedZone[] {
   const out: MaskedZone[] = []
   for (const network of Object.values(NETWORKS) as NetworkLayout[]) {
     if (network.banner.name !== spec.name) continue

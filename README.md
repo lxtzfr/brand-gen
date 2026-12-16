@@ -167,7 +167,7 @@ import {
   overlay, mobile crop, YouTube's safe area…), as pixel rects of `spec`, per device.
 - `safeBox(spec, options?)` → the rect (px) hidden on no device, minus a recommended padding: lay your content out in it.
 - `writeSocialPreview(htmlPath, { name, bio?, languages?, networks, sections? })` → one self-contained HTML page per brand: per network the
-  profile header mock-ups (desktop and mobile, hidden zones hatched, with a toggle), "View page" / "Edit page" links (a click on a
+  profile header mock-ups (desktop, mobile and profile cards such as Discord's server card, hidden zones hatched, with a toggle), "View page" / "Edit page" links (a click on a
   banner or a picture downloads it), and the texts per language with counter vs limit and a copy button; see
   `pnpm preview` (run `pnpm generate` first). Layouts live in `src/zones.ts`, with source and date per value.
 - `sections` adds sections before the networks, `{ title, note?, icons?, assets?, files? }`: `icons` side by side at the same

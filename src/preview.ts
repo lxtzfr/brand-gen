@@ -53,12 +53,12 @@ function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, a
   const avatarHtml = avatar
     ? `<div class="avatar${avatar.round ? ' round' : ''}" style="width:${avatar.size}px;height:${avatar.size}px;margin:${-overlap}px 0 0 ${avatar.left}px">${assets.avatar ? dl('avatar', `<img data-from="${network.id}-avatar" alt="">`) : ''}</div>`
     : ''
-  const nameOver = layout.nameOnBanner ? `<b class="over">${esc(options.name)}</b>` : ''
+  const nameOver = layout.nameOnBanner ? `<b class="over ${layout.nameOnBanner}">${esc(options.name)}</b>` : ''
   const head = avatar
     ? `<div class="head">${avatarHtml}<div class="who"><b>${esc(options.name)}</b>${options.bio ? `<span>${esc(options.bio)}</span>` : ''}</div></div>`
     : ''
   return `<div class="variant">
-  <h4>${device} <span>${box.width}&times;${box.height}px</span></h4>
+  <h4>${esc(layout.label ?? device)} <span>${box.width}&times;${box.height}px</span></h4>
   <div class="stage" style="padding:${padY}px ${padX}px">
     <div class="profile" style="width:${box.width}px">
       <div class="banner" style="height:${box.height}px"><div class="shot"><div class="full" style="width:${imgW}px;height:${imgH}px;left:${-v.x * imgW}px;top:${-v.y * imgH}px">${assets.banner ? dl('banner', bannerImg + zones) : zones}</div></div>${nameOver}</div>
@@ -137,7 +137,8 @@ const CSS = `
   body.zones .shot { overflow: visible; }
   body.zones .zone { display: block; }
   body.zones .avatar { opacity: 0.55; }
-  .over { position: absolute; left: 12px; bottom: 8px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .over { position: absolute; left: 12px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .over.bottom { bottom: 8px; } .over.top { top: 14px; }
   .head { position: relative; z-index: 1; background: #fff; border-radius: 0 0 12px 12px; display: flex; align-items: flex-start; gap: 12px; padding: 0 16px 16px 0; }
   .avatar { flex: none; position: relative; box-sizing: border-box; border: 4px solid #fff; background: #cbd5e1; overflow: hidden; }
   .avatar.round { border-radius: 50%; } .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
