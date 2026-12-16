@@ -7,6 +7,8 @@ export interface FieldLimit { label: string; limit: number }
 export interface SocialNetworkInfo {
   label: string
   avatar: AssetSpec
+  /** The network crops the picture to a circle. */
+  avatarRound: boolean
   banner?: AssetSpec
   /** Profile fields with a known character limit, by field key. */
   fields: Record<string, FieldLimit>
@@ -17,32 +19,32 @@ export interface SocialNetworkInfo {
 // Only limits that are stable and public are listed; a field missing here can still carry its own `limit`.
 export const SOCIAL_NETWORKS: Record<SocialNetworkId, SocialNetworkInfo> = {
   x: {
-    label: 'X', avatar: AVATARS.X, banner: SPECS.TWITTER_BANNER,
+    label: 'X', avatarRound: true, avatar: AVATARS.X, banner: SPECS.TWITTER_BANNER,
     fields: { bio: { label: 'Bio', limit: 160 }, name: { label: 'Name', limit: 50 }, location: { label: 'Location', limit: 30 } },
   },
   linkedin: {
-    label: 'LinkedIn', avatar: AVATARS.LINKEDIN, banner: SPECS.LINKEDIN_BANNER,
+    label: 'LinkedIn', avatarRound: false, avatar: AVATARS.LINKEDIN, banner: SPECS.LINKEDIN_BANNER,
     fields: { tagline: { label: 'Tagline', limit: 120 }, overview: { label: 'About (overview)', limit: 2000 } },
   },
   discord: {
-    label: 'Discord', avatar: AVATARS.DISCORD, banner: SPECS.DISCORD_BANNER,
+    label: 'Discord', avatarRound: true, avatar: AVATARS.DISCORD, banner: SPECS.DISCORD_BANNER,
     fields: { description: { label: 'Server description', limit: 120 } },
   },
   reddit: {
-    label: 'Reddit', avatar: AVATARS.REDDIT, banner: SPECS.REDDIT_BANNER,
+    label: 'Reddit', avatarRound: true, avatar: AVATARS.REDDIT, banner: SPECS.REDDIT_BANNER,
     fields: { description: { label: 'Community description', limit: 500 } },
   },
   youtube: {
-    label: 'YouTube', avatar: AVATARS.YOUTUBE, banner: SPECS.YOUTUBE_BANNER,
+    label: 'YouTube', avatarRound: true, avatar: AVATARS.YOUTUBE, banner: SPECS.YOUTUBE_BANNER,
     fields: { description: { label: 'Channel description', limit: 1000 } },
   },
   github: {
-    label: 'GitHub', avatar: AVATARS.GITHUB, banner: SPECS.GITHUB_SOCIAL_PREVIEW,
+    label: 'GitHub', avatarRound: true, avatar: AVATARS.GITHUB, banner: SPECS.GITHUB_SOCIAL_PREVIEW,
     fields: { bio: { label: 'Profile / organization bio', limit: 160 }, repoDescription: { label: 'Repository description', limit: 350 } },
   },
-  instagram: { label: 'Instagram', avatar: AVATARS.INSTAGRAM, fields: { bio: { label: 'Bio', limit: 150 }, name: { label: 'Name', limit: 30 } } },
+  instagram: { label: 'Instagram', avatarRound: true, avatar: AVATARS.INSTAGRAM, fields: { bio: { label: 'Bio', limit: 150 }, name: { label: 'Name', limit: 30 } } },
   // 80 for most accounts; TikTok gives some accounts more: a text can override it with its own `limit`.
-  tiktok: { label: 'TikTok', avatar: AVATARS.TIKTOK, fields: { bio: { label: 'Bio', limit: 80 } } },
+  tiktok: { label: 'TikTok', avatarRound: true, avatar: AVATARS.TIKTOK, fields: { bio: { label: 'Bio', limit: 80 } } },
 }
 
 /** Who the profile is on a network. Which fields count depends on the network: see `profileLinks`. */
@@ -80,7 +82,10 @@ const LINKS: Record<SocialNetworkId, (ids: SocialIds) => ProfileLinks> = {
   }),
   youtube: ({ handle, id }) => ({
     ...(handle && { view: `https://youtube.com/@${enc(clean(handle))}` }),
-    ...(id && { edit: `https://studio.youtube.com/channel/${enc(id)}/editing/profile` }),
+    // Without the channel id, Studio opens the signed-in channel: no direct edit page, so a hint.
+    ...(id
+      ? { edit: `https://studio.youtube.com/channel/${enc(id)}/editing/profile` }
+      : { edit: 'https://studio.youtube.com', editHint: 'Customization > Profile in Studio' }),
   }),
   reddit: ({ handle }) => handle
     ? { view: `https://reddit.com/r/${enc(clean(handle))}`, edit: `https://www.reddit.com/mod/${enc(clean(handle))}/settings` }

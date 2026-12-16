@@ -166,10 +166,14 @@ import {
 - `maskedZones(spec, devices?)` → the areas the networks hide on a banner spec (profile picture
   overlay, mobile crop, YouTube's safe area…), as pixel rects of `spec`, per device.
 - `safeBox(spec, options?)` → the rect (px) hidden on no device, minus a recommended padding: lay your content out in it.
-- `writeSocialPreview(htmlPath, { name, bio?, languages?, networks })` → one self-contained HTML page per brand: per network the
+- `writeSocialPreview(htmlPath, { name, bio?, languages?, networks, sections? })` → one self-contained HTML page per brand: per network the
   profile header mock-ups (desktop and mobile, hidden zones hatched, with a toggle), "View page" / "Edit page" links, the
   images to download at real size, and the texts per language with counter vs limit and a copy button; see
   `pnpm preview` (run `pnpm generate` first). Layouts live in `src/zones.ts`, with source and date per value.
+- `sections` adds sections before the networks, `{ title, note?, assets?: { label, path }[] }`: the assets (favicons, logos, OG…)
+  are shown at real size with a download link, so the website's and the socials' assets live on one page.
+  Avatars are shown on a checkerboard, as a circle for the networks that crop them (`SOCIAL_NETWORKS[id].avatarRound`).
+  YouTube without `id` links to `studio.youtube.com` (opens the signed-in channel).
 - `networks[id]` is a `SocialProfile`: `avatar`, `banner` (image paths), `handle` / `id` / `invite` (the links are built from
   them by `profileLinks(id, profile)`; an explicit `view`, `edit`, `editTexts` URL wins), `note`, and `texts`:
   `{ field: 'bio', values: { en, fr } }` — `field` gives the label and the limit from `SOCIAL_NETWORKS[id].fields`

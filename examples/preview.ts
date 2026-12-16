@@ -18,6 +18,17 @@ export const previewPath = resolve(OUT, 'social-preview.html')
 const kit: SocialPreviewOptions = {
   name: 'Acme',
   bio: 'Your tagline goes here.',
+  // Extra sections go before the networks: the website's assets share the page.
+  sections: [{
+    title: 'Website',
+    note: 'Favicons, app icon, logo and Open Graph image.',
+    assets: [
+      { label: 'favicon 16', path: png(SPECS.FAVICON_16.name) },
+      { label: 'favicon 32', path: png(SPECS.FAVICON_32.name) },
+      { label: 'logo', path: png(SPECS.LOGO_SQUARE.name) },
+      { label: 'og', path: png(SPECS.OG.name) },
+    ],
+  }],
   networks: {
     x: {
       banner: png(SPECS.TWITTER_BANNER.name), avatar: png(AVATARS.X.name), handle: 'acme',

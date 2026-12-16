@@ -16,4 +16,4 @@ export {
   SOCIAL_NETWORKS, buildLinks, profileLinks, resolveText, textLength, overLimit, assertLimits,
   type SocialNetworkId, type SocialNetworkInfo, type FieldLimit, type SocialIds, type ProfileLinks, type SocialImages, type SocialText, type SocialProfile,
 } from './social.js'
-export { writeSocialPreview, socialPreviewHtml, type SocialPreviewOptions, type SocialPreviewAssets } from './preview.js'
+export { writeSocialPreview, socialPreviewHtml, type SocialPreviewOptions, type PreviewSection, type SocialPreviewAssets } from './preview.js'

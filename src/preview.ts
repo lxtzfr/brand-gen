@@ -2,9 +2,18 @@ import { writeFileSync } from 'fs'
 import { NETWORKS, layoutZones, visibleRect, type Device, type DeviceLayout, type NetworkLayout } from './zones.js'
 import { SOCIAL_NETWORKS, type SocialNetworkId, type SocialImages, type SocialProfile } from './social.js'
 import { esc } from './html.js'
-import { profileCard, PROFILE_CSS, PROFILE_SCRIPT } from './preview-profile.js'
+import { profileCard, figure, PROFILE_CSS, PROFILE_SCRIPT } from './preview-profile.js'
 
 export type SocialPreviewAssets = SocialImages
+
+/** An extra section of the page (e.g. website assets), shown before the networks. */
+export interface PreviewSection {
+  title: string
+  /** Short text under the title. */
+  note?: string
+  /** Images shown at real size on a checkerboard, each with its download link. */
+  assets?: { label: string; path: string }[]
+}
 
 export interface SocialPreviewOptions {
   /** Shown as the profile's display name (and the page title). */
@@ -15,6 +24,8 @@ export interface SocialPreviewOptions {
   languages?: string[]
   /** Per network: images, ids / links and texts. A network with only images still gets its mock-up. */
   networks: Partial<Record<SocialNetworkId, SocialProfile>>
+  /** Extra sections (website favicons, logos, OG image...) shown before the networks, so one page holds the whole brand. */
+  sections?: PreviewSection[]
 }
 
 const pct = (n: number) => `${+(n * 100).toFixed(3)}%`
@@ -67,6 +78,15 @@ ${profileCard(id, profile, layout ? mocks(layout, profile, options) : '', option
 </section>`
 }
 
+function extraSection(s: PreviewSection, index: number): string {
+  const figures = (s.assets ?? []).map((a, i) => figure(`extra${index}-${i}`, a.label, a.path, `${a.label}.png`))
+  return `<section id="extra${index}">
+<h2>${esc(s.title)}</h2>
+${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
+${figures.length ? `<div class="downloads">${figures.join('\n')}</div>` : ''}
+</section>`
+}
+
 const CSS = `
   :root { --zone: rgba(220, 38, 38, 0.75); }
   body { margin: 0; padding: 32px; background: #f1f5f9; color: #0f172a; font: 14px/1.4 system-ui, sans-serif; }
@@ -96,6 +116,7 @@ ${PROFILE_CSS}`
 
 /** The HTML of a page that mocks each network's profile header, with what the network hides drawn as hatching. */
 export function socialPreviewHtml(options: SocialPreviewOptions): string {
+  const extras = (options.sections ?? []).map(extraSection).join('\n')
   const sections = (Object.keys(SOCIAL_NETWORKS) as SocialNetworkId[])
     .filter((id) => options.networks[id])
     .map((id) => section(id, options.networks[id]!, options))
@@ -108,6 +129,7 @@ export function socialPreviewHtml(options: SocialPreviewOptions): string {
 <header><h1>${esc(options.name)} &mdash; social preview</h1>
 <label><input type="checkbox" id="toggle" checked> Show hidden zones</label></header>
 <p class="intro">Per network: links to the page and its settings, images at real size, texts with their counter. Hatched = hidden or cropped by the network (dark hatch = cropped away); layouts are approximations (<code>src/zones.ts</code>).</p>
+${extras}
 ${sections}
 <script>${PROFILE_SCRIPT}
   const toggle = document.getElementById('toggle')

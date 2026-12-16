@@ -9,23 +9,25 @@ function linksRow(id: SocialNetworkId, profile: SocialProfile): string {
     view && link(view, 'View page'),
     edit && link(edit, 'Edit page'),
     editTexts && link(editTexts, 'Edit texts per language'),
-    !edit && editHint && `<span class="hint">Edit: ${esc(editHint)}</span>`,
+    editHint &&`<span class="hint">Edit: ${esc(editHint)}</span>`,
   ].filter(Boolean)
   return items.length ? `<div class="links">${items.join('')}</div>` : ''
 }
 
+/** One image at real size on a checkerboard (shows transparency) with its download link; `round` mimics a circle-cropping network. */
+export function figure(domId: string, label: string, path: string, fallbackName: string, spec?: { width: number; height: number }, round = false): string {
+  const img = loadImage(path, fallbackName)
+  const w = img.width ?? spec?.width, h = img.height ?? spec?.height
+  // Real size, scrolling when wider than the page; `max-width` would hide what "real size" is for.
+  return `<figure><div class="img${round ? ' round' : ''}"><img id="${domId}" src="${img.src}" alt="${esc(label)}"${img.width ? ` width="${img.width}" height="${img.height}"` : ''}></div>
+  <figcaption><a href="${img.src}" download="${esc(img.filename)}">Download ${esc(label)}</a><span>${w && h ? `${w}&times;${h}` : ''}${round ? ' &middot; cropped to a circle' : ''}</span></figcaption></figure>`
+}
+
 function downloads(id: SocialNetworkId, profile: SocialProfile): string {
   const info = SOCIAL_NETWORKS[id]
-  const figure = (kind: 'avatar' | 'banner', path: string, spec: { width: number; height: number }) => {
-    const img = loadImage(path, `${id}-${kind}.png`)
-    const size = `${img.width ?? spec.width}&times;${img.height ?? spec.height}`
-    // Real size, scrolling when wider than the page; `max-width` would hide what "real size" is for.
-    return `<figure class="${kind}"><div class="img"><img id="${id}-${kind}" src="${img.src}" alt="${esc(info.label)} ${kind}"${img.width ? ` width="${img.width}" height="${img.height}"` : ''}></div>
-  <figcaption><a href="${img.src}" download="${esc(img.filename)}">Download ${kind}</a><span>${size}</span></figcaption></figure>`
-  }
   const items = [
-    profile.avatar && figure('avatar', profile.avatar, info.avatar),
-    profile.banner && info.banner && figure('banner', profile.banner, info.banner),
+    profile.avatar && figure(`${id}-avatar`, 'avatar', profile.avatar, `${id}-avatar.png`, info.avatar, info.avatarRound),
+    profile.banner && info.banner && figure(`${id}-banner`, 'banner', profile.banner, `${id}-banner.png`, info.banner),
   ].filter(Boolean)
   return items.length ? `<div class="downloads">${items.join('\n')}</div>` : ''
 }
@@ -71,6 +73,7 @@ export const PROFILE_CSS = `
   .downloads figure { margin: 0; max-width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #fff; }
   .downloads .img { overflow-x: auto; background: repeating-conic-gradient(#e2e8f0 0 25%, #f1f5f9 0 50%) 0 0 / 16px 16px; }
   .downloads img { display: block; }
+  .img.round img { border-radius: 50%; }
   figcaption { display: flex; justify-content: space-between; gap: 16px; padding: 6px 12px; font: 12px monospace; color: #475569; }
   figcaption a { color: #0f172a; font-weight: 600; }
   .field h3 { margin: 16px 0 6px; font-size: 13px; } .field h3 span { margin-left: 8px; font: 11px monospace; color: #64748b; font-weight: 400; }
