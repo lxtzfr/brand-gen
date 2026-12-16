@@ -78,18 +78,15 @@ function mocks(network: NetworkLayout, assets: SocialImages, options: SocialPrev
 }
 
 // What the mock-ups don't show (a network without a mapped layout, a layout without the picture or the banner) is shown
-// plainly, still clickable, so every image of the kit can be checked and downloaded.
-function uncovered(id: SocialNetworkId, profile: SocialProfile, options: SocialPreviewOptions, mockHtml: string): string {
+// on its own, no profile around it, still clickable, so every image of the kit can be checked and downloaded.
+function uncovered(id: SocialNetworkId, profile: SocialProfile, mockHtml: string): string {
   const shown = (kind: string) => mockHtml.includes(`class="dl" data-from="${id}-${kind}"`)
   const parts: string[] = []
   if (profile.avatar && !shown('avatar')) {
-    const round = SOCIAL_NETWORKS[id].avatarRound
-    parts.push(`<div class="profile solo"><div class="head"><div class="avatar${round ? ' round' : ''}" style="width:96px;height:96px">\
-<a class="dl" data-from="${id}-avatar" title="Download the avatar"><img data-from="${id}-avatar" alt=""></a></div>\
-<div class="who"><b>${esc(options.name)}</b>${options.bio ? `<span>${esc(options.bio)}</span>` : ''}</div></div></div>`)
+    parts.push(`<div class="alone avatar${SOCIAL_NETWORKS[id].avatarRound ? ' round' : ''}"><a class="dl" data-from="${id}-avatar" title="Download the picture"><img data-from="${id}-avatar" alt=""></a></div>`)
   }
   if (profile.banner && !shown('banner')) {
-    parts.push(`<div class="profile solo"><a class="dl" data-from="${id}-banner" title="Download the banner"><img class="plain" data-from="${id}-banner" alt=""></a></div>`)
+    parts.push(`<div class="alone wide"><a class="dl" data-from="${id}-banner" title="Download the image"><img data-from="${id}-banner" alt=""></a></div>`)
   }
   return parts.length ? `<div class="variants">${parts.join('')}</div>` : ''
 }
@@ -99,8 +96,8 @@ function section(id: SocialNetworkId, profile: SocialProfile, options: SocialPre
   const layout = (NETWORKS as Record<string, NetworkLayout>)[id]
   const mockHtml = layout ? mocks(layout, profile, options) : ''
   return `<section id="${id}">
-<h2>${esc(info.label)} <span>${info.banner ? `${info.banner.width}&times;${info.banner.height} banner &middot; ` : ''}${info.avatar.width}&times;${info.avatar.height} picture</span></h2>
-${profileCard(id, profile, mockHtml + uncovered(id, profile, options, mockHtml), options.languages)}
+<h2>${esc(info.label)} <span>${info.banner ? `${info.banner.width}&times;${info.banner.height} ${esc(info.bannerLabel ?? 'banner')} &middot; ` : ''}${info.avatar.width}&times;${info.avatar.height} picture</span></h2>
+${profileCard(id, profile, mockHtml + uncovered(id, profile, mockHtml), options.languages)}
 </section>`
 }
 
@@ -138,15 +135,15 @@ const CSS = `
   .zone.crop { background: repeating-linear-gradient(45deg, rgba(220, 38, 38, 0.45) 0 4px, rgba(15, 23, 42, 0.55) 4px 9px); }
   body.zones .shot { overflow: visible; }
   body.zones .zone { display: block; }
-  body.zones .avatar { opacity: 0.55; }
+  body.zones .head .avatar { opacity: 0.55; }
   .over { position: absolute; left: 12px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
   .over.bottom { bottom: 8px; } .over.top { top: 14px; }
   .head { position: relative; z-index: 1; background: #fff; border-radius: 0 0 12px 12px; display: flex; align-items: flex-start; gap: 12px; padding: 0 16px 16px 0; }
   .avatar { flex: none; position: relative; box-sizing: border-box; border: 4px solid #fff; background: #cbd5e1; overflow: hidden; }
   .avatar.round { border-radius: 50%; } .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
   .head.below { flex-direction: column; gap: 4px; } .head.below .who { padding: 0 0 0 var(--who-left, 16px); }
-  .profile.solo .head { padding: 16px; border-radius: 12px; }
-  .profile.solo { overflow: hidden; } .plain { display: block; width: 600px; max-width: 100%; }
+  .alone { overflow: hidden; box-shadow: 0 0 0 1px #cbd5e1; } .alone.avatar { width: 128px; height: 128px; border: 0; }
+  .alone.wide { border-radius: 12px; } .alone.wide img { display: block; width: 640px; max-width: 100%; }
   .who { display: flex; flex-direction: column; padding-top: 8px; } .who span { color: #64748b; }
 ${PROFILE_CSS}`
 

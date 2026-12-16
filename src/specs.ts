@@ -14,6 +14,8 @@ export const SPECS = {
   LINKEDIN_BANNER:  { name: 'linkedin-banner',  width: 4200, height: 700 },
   /** Discord server banner (16:9), shown small at the top of the channel list. */
   DISCORD_BANNER:   { name: 'discord-banner',   width: 960,  height: 540 },
+  /** Discord user / bot profile banner (~17:6), shown at the top of the profile popout. */
+  DISCORD_PROFILE_BANNER: { name: 'discord-profile-banner', width: 680, height: 240 },
   /** Reddit community banner. Mobile crops its edges: keep content centred. */
   REDDIT_BANNER:    { name: 'reddit-banner',    width: 1920, height: 384 },
   /** YouTube channel banner. Only YOUTUBE_SAFE_AREA, centred, shows on every screen; the rest is for TVs. */

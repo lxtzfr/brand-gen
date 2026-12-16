@@ -84,6 +84,7 @@ Nothing in `src/` imports from `examples/` — the dependency only goes one way.
 | `TWITTER_BANNER`    | 1500×500   | X header (the profile photo covers its bottom left) |
 | `LINKEDIN_BANNER`   | 4200×700   | LinkedIn page cover (the page logo covers its bottom left) |
 | `DISCORD_BANNER`    | 960×540    | Discord server banner (16:9)        |
+| `DISCORD_PROFILE_BANNER` | 680×240 | Discord user / bot profile banner (~17:6) |
 | `REDDIT_BANNER`     | 1920×384   | Reddit community banner (mobile crops the edges) |
 | `YOUTUBE_BANNER`    | 2560×1440  | YouTube channel banner              |
 | `YOUTUBE_SAFE_AREA` | 1546×423   | its centre, the only part every screen shows |

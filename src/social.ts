@@ -1,6 +1,6 @@
 import { AVATARS, SPECS, type AssetSpec } from './specs.js'
 
-export type SocialNetworkId = 'x' | 'linkedin' | 'discord' | 'reddit' | 'youtube' | 'github' | 'instagram' | 'tiktok'
+export type SocialNetworkId = 'x' | 'linkedin' | 'discord' | 'discordBot' | 'reddit' | 'youtube' | 'github' | 'instagram' | 'tiktok'
 
 export interface FieldLimit { label: string; limit: number }
 
@@ -10,6 +10,8 @@ export interface SocialNetworkInfo {
   /** The network crops the picture to a circle. */
   avatarRound: boolean
   banner?: AssetSpec
+  /** What the banner is called on this network; default "banner". */
+  bannerLabel?: string
   /** Profile fields with a known character limit, by field key. */
   fields: Record<string, FieldLimit>
 }
@@ -30,6 +32,11 @@ export const SOCIAL_NETWORKS: Record<SocialNetworkId, SocialNetworkInfo> = {
     label: 'Discord server', avatarRound: true, avatar: AVATARS.DISCORD, banner: SPECS.DISCORD_BANNER,
     fields: { description: { label: 'Server description', limit: 120 } },
   },
+  // A bot's profile: picture and banner on the Bot page of the developer portal, "About me" = the app's description.
+  discordBot: {
+    label: 'Discord bot', avatarRound: true, avatar: AVATARS.DISCORD, banner: SPECS.DISCORD_PROFILE_BANNER,
+    fields: { about: { label: 'About me (app description)', limit: 400 } },
+  },
   reddit: {
     label: 'Reddit', avatarRound: true, avatar: AVATARS.REDDIT, banner: SPECS.REDDIT_BANNER,
     fields: { description: { label: 'Community description', limit: 500 } },
@@ -39,7 +46,7 @@ export const SOCIAL_NETWORKS: Record<SocialNetworkId, SocialNetworkInfo> = {
     fields: { description: { label: 'Channel description', limit: 1000 } },
   },
   github: {
-    label: 'GitHub', avatarRound: true, avatar: AVATARS.GITHUB, banner: SPECS.GITHUB_SOCIAL_PREVIEW,
+    label: 'GitHub', avatarRound: true, avatar: AVATARS.GITHUB, banner: SPECS.GITHUB_SOCIAL_PREVIEW, bannerLabel: 'social preview (link cards; GitHub profiles have no banner)',
     fields: { bio: { label: 'Profile / organization bio', limit: 160 }, repoDescription: { label: 'Repository description', limit: 350 } },
   },
   instagram: { label: 'Instagram', avatarRound: true, avatar: AVATARS.INSTAGRAM, fields: { bio: { label: 'Bio', limit: 150 }, name: { label: 'Name', limit: 30 } } },
@@ -51,7 +58,8 @@ export const SOCIAL_NETWORKS: Record<SocialNetworkId, SocialNetworkInfo> = {
 export interface SocialIds {
   /** Handle, slug or sub name, with or without `@` / `r/`. */
   handle?: string
-  /** LinkedIn: numeric company id (admin URLs only take it). YouTube: channel id `UC...` (Studio URLs only take it). */
+  /** LinkedIn: numeric company id (admin URLs only take it). YouTube: channel id `UC...` (Studio URLs only take it).
+   *  Discord bot: application id. */
   id?: string
   /** Discord: invite code or full invite URL. */
   invite?: string
@@ -94,6 +102,9 @@ const LINKS: Record<SocialNetworkId, (ids: SocialIds) => ProfileLinks> = {
     ...(invite && { view: /^https?:/.test(invite) ? invite : `https://discord.gg/${enc(invite)}` }),
     editHint: 'Server settings in the app',
   }),
+  discordBot: ({ id }) => id
+    ? { edit: `https://discord.com/developers/applications/${enc(id)}/bot`, editTexts: `https://discord.com/developers/applications/${enc(id)}/information` }
+    : { edit: 'https://discord.com/developers/applications', editHint: 'your app > Bot (picture, banner), General Information (description)' },
   github: ({ handle, owner }) => handle
     ? { view: `https://github.com/${enc(clean(handle))}`, edit: owner === 'user' ? 'https://github.com/settings/profile' : `https://github.com/organizations/${enc(clean(handle))}/settings/profile` }
     : {},

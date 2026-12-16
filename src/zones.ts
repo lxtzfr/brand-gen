@@ -116,6 +116,17 @@ export const NETWORKS = {
       },
     },
   },
+  discordBot: {
+    id: 'discordBot', label: 'Discord bot', banner: SPECS.DISCORD_PROFILE_BANNER, avatar: AVATARS.DISCORD,
+    devices: {
+      // measured on a member's popout 2026-12-17, viewport 1536: popout 300 wide, banner 300x105 (cover, top corners 8 px);
+      // picture 80 px in a 6 px cut-out ring (92), 10 px from the left, 50 px of the ring over the banner; name under it
+      desktop: {
+        label: 'profile popout', box: { width: 300, height: 105 }, radius: [8, 8, 8, 8], nameBelow: true,
+        avatar: { size: 92, left: 10, overlap: 50, round: true },
+      },
+    },
+  },
 } as const satisfies Record<string, NetworkLayout>
 
 export type NetworkId = keyof typeof NETWORKS
