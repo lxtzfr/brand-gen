@@ -1,4 +1,4 @@
-import { esc, loadImage } from './html.js'
+import { esc, loadImage, type LoadedImage } from './html.js'
 import { SOCIAL_NETWORKS, profileLinks, resolveText, textLength, type SocialNetworkId, type SocialProfile } from './social.js'
 
 const link = (href: string, label: string) => `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${label} &#8599;</a>`
@@ -14,13 +14,22 @@ function linksRow(id: SocialNetworkId, profile: SocialProfile): string {
   return items.length ? `<div class="links">${items.join('')}</div>` : ''
 }
 
-/** One image at real size on a checkerboard (shows transparency) with its download link. */
-export function figure(domId: string, label: string, path: string, fallbackName: string, spec?: { width: number; height: number }): string {
-  const img = loadImage(path, fallbackName)
-  const w = img.width ?? spec?.width, h = img.height ?? spec?.height
-  // Real size, scrolling when wider than the page; `max-width` would hide what "real size" is for.
-  return `<figure><div class="img"><img id="${domId}" src="${img.src}" alt="${esc(label)}"${img.width ? ` width="${img.width}" height="${img.height}"` : ''}></div>
-  <figcaption><a href="${img.src}" download="${esc(img.filename)}">Download ${esc(label)}</a><span>${w && h ? `${w}&times;${h}` : ''}</span></figcaption></figure>`
+const sizeOf = (img: LoadedImage) => img.width && img.height ? `${img.width}&times;${img.height}` : (img.filename.split('.').pop() ?? '').toUpperCase()
+
+/** One image on a checkerboard (shows transparency), downloaded on click; `kind` sets how it is sized (CSS). */
+export function figure(label: string, path: string, kind: 'icon' | 'wide'): string {
+  const img = loadImage(path, `${label}.png`)
+  return `<figure class="${kind}"><a class="img" href="${img.src}" download="${esc(img.filename)}" title="Download ${esc(img.filename)}"><img src="${img.src}" alt="${esc(label)}"></a>
+  <figcaption><b>${esc(label)}</b><span>${sizeOf(img)}</span></figcaption></figure>`
+}
+
+/** A download button per file, with its size. */
+export function fileButtons(files: { label?: string; path: string }[]): string {
+  const items = files.map((f) => {
+    const img = loadImage(f.path, f.label ?? 'file')
+    return `<a class="btn file" href="${img.src}" download="${esc(img.filename)}">${esc(f.label ?? img.filename)} <span>${sizeOf(img)}</span> &#8595;</a>`
+  })
+  return items.length ? `<div class="files">${items.join('')}</div>` : ''
 }
 
 // Each network image is embedded once, hidden; the mock-ups copy its src and download it on click (PROFILE_SCRIPT).
@@ -71,13 +80,17 @@ export const PROFILE_CSS = `
   .btn { padding: 4px 12px; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; color: #0f172a; text-decoration: none; font-weight: 600; font-size: 13px; }
   .btn:hover { background: #e2e8f0; }
   .hint { color: #475569; font-size: 13px; }
-  .downloads { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-bottom: 16px; }
+  .downloads { margin: 16px 0; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
   .downloads figure { margin: 0; max-width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #fff; }
-  .downloads .img { overflow-x: auto; background: repeating-conic-gradient(#e2e8f0 0 25%, #f1f5f9 0 50%) 0 0 / 16px 16px; }
+  .downloads .img { display: block; background: repeating-conic-gradient(#e2e8f0 0 25%, #f1f5f9 0 50%) 0 0 / 16px 16px; }
   .downloads img { display: block; }
+  figure.icon img { width: 160px; height: 160px; object-fit: contain; }
+  figure.wide img { width: 640px; max-width: 100%; height: auto; }
   figcaption { display: flex; justify-content: space-between; gap: 16px; padding: 6px 12px; font: 12px monospace; color: #475569; }
-  figcaption a { color: #0f172a; font-weight: 600; }
-  .field h3 { margin: 16px 0 6px; font-size: 13px; } .field h3 span { margin-left: 8px; font: 11px monospace; color: #64748b; font-weight: 400; }
+  figcaption b { color: #0f172a; }
+  .files { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+  .btn.file span { font: 11px monospace; color: #64748b; font-weight: 400; }
+  .field h3 { margin: 20px 0 8px; font-size: 15px; } .field h3 span { margin-left: 8px; font: 11px monospace; color: #64748b; font-weight: 400; }
   .langs { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; max-width: 1200px; margin-bottom: 8px; }
   .text { border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #fff; }
   .text.over { border-color: #dc2626; }

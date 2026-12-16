@@ -22,12 +22,13 @@ const kit: SocialPreviewOptions = {
   sections: [{
     title: 'Website',
     note: 'Favicons, app icon, logo and Open Graph image.',
-    assets: [
-      { label: 'favicon 16', path: png(SPECS.FAVICON_16.name) },
-      { label: 'favicon 32', path: png(SPECS.FAVICON_32.name) },
-      { label: 'logo', path: png(SPECS.LOGO_SQUARE.name) },
-      { label: 'og', path: png(SPECS.OG.name) },
+    icons: [
+      { label: 'logo SVG', path: resolve(SHOWCASE, 'favicon.svg') },
+      { label: 'logo PNG', path: png(SPECS.LOGO_SQUARE.name) },
     ],
+    assets: [{ label: 'og', path: png(SPECS.OG.name) }],
+    files: ['favicon.svg', 'favicon.ico', `${SPECS.FAVICON_16.name}.png`, `${SPECS.FAVICON_32.name}.png`, 'apple-touch-icon.png', `${SPECS.LOGO_SQUARE.name}.png`, `${SPECS.OG.name}.png`]
+      .map((name) => ({ path: resolve(SHOWCASE, name) })),
   }],
   networks: {
     x: {

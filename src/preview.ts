@@ -2,7 +2,7 @@ import { writeFileSync } from 'fs'
 import { NETWORKS, layoutZones, visibleRect, type Device, type DeviceLayout, type NetworkLayout } from './zones.js'
 import { SOCIAL_NETWORKS, type SocialNetworkId, type SocialImages, type SocialProfile } from './social.js'
 import { esc } from './html.js'
-import { profileCard, figure, PROFILE_CSS, PROFILE_SCRIPT } from './preview-profile.js'
+import { profileCard, figure, fileButtons, PROFILE_CSS, PROFILE_SCRIPT } from './preview-profile.js'
 
 export type SocialPreviewAssets = SocialImages
 
@@ -11,8 +11,12 @@ export interface PreviewSection {
   title: string
   /** Short text under the title. */
   note?: string
-  /** Images shown at real size on a checkerboard, each with its download link. */
+  /** Shown side by side at the same size, e.g. the logo once as SVG and once as PNG. */
+  icons?: { label: string; path: string }[]
+  /** Large images (OG...), shown at most 640 px wide. */
   assets?: { label: string; path: string }[]
+  /** Every file to hand out (each size of the favicon, the app icons...): a download button each, with its size. */
+  files?: { label?: string; path: string }[]
 }
 
 export interface SocialPreviewOptions {
@@ -99,11 +103,15 @@ ${profileCard(id, profile, mockHtml + uncovered(id, profile, options, mockHtml),
 }
 
 function extraSection(s: PreviewSection, index: number): string {
-  const figures = (s.assets ?? []).map((a, i) => figure(`extra${index}-${i}`, a.label, a.path, `${a.label}.png`))
+  const figures = [
+    ...(s.icons ?? []).map((a) => figure(a.label, a.path, 'icon')),
+    ...(s.assets ?? []).map((a) => figure(a.label, a.path, 'wide')),
+  ]
   return `<section id="extra${index}">
 <h2>${esc(s.title)}</h2>
 ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
 ${figures.length ? `<div class="downloads">${figures.join('\n')}</div>` : ''}
+${fileButtons(s.files ?? [])}
 </section>`
 }
 
@@ -111,10 +119,11 @@ const CSS = `
   :root { --zone: rgba(220, 38, 38, 0.75); }
   body { margin: 0; padding: 32px; background: #f1f5f9; color: #0f172a; font: 14px/1.4 system-ui, sans-serif; }
   header { display: flex; align-items: center; gap: 24px; margin-bottom: 8px; }
-  h1 { margin: 0; font-size: 22px; }
+  h1 { margin: 0; font-size: 28px; }
   label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
-  h2 { margin: 40px 0 8px; font-size: 16px; } h2 span, h4 span { margin-left: 8px; font: 12px monospace; color: #64748b; font-weight: 400; }
-  h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #475569; }
+  section { margin-top: 64px; padding-top: 32px; border-top: 1px solid #cbd5e1; }
+  h2 { margin: 0 0 12px; font-size: 24px; } h2 span, h4 span { margin-left: 8px; font: 12px monospace; color: #64748b; font-weight: 400; }
+  h4 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #475569; }
   .variants { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
   .stage { box-sizing: content-box; }
   .profile { background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px #cbd5e1; }
