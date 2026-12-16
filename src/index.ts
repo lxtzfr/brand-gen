@@ -2,7 +2,7 @@ export { el, div, span, img, type Style, type VNode } from './vnode.js'
 export { loadFont, type FontConfig, type FontWeight } from './fonts.js'
 export { scatterPattern, diagonalPattern, type DiagonalPatternOptions } from './pattern.js'
 export { renderVnode, renderComposite, renderBanner, renderLayers, buildFavicon, type RgbColor, type Layer } from './render.js'
-export { SPECS, type AssetSpec } from './specs.js'
+export { SPECS, AVATARS, type AssetSpec } from './specs.js'
 export {
   bannerFrame, logoFrame, headerRow,
   recommendedGap, recommendedPadding, recommendedBoxRadius, RECOMMENDED_LOGO_ICON_RATIO,

@@ -6,8 +6,8 @@ square logos, favicons — from code instead of a design tool. Built on
 (SVG → PNG) and [sharp](https://sharp.pixelplumbing.com/) (compositing).
 
 The **core** knows how to render and compose images, and ships a catalog of standard
-dimensions (OG, Twitter/X banner, LinkedIn banner, Discord banner, Reddit banner, favicon,
-app icon…). It knows nothing about *your* brand. Each project brings its own colors, icon,
+dimensions (OG, X, LinkedIn, Discord, Reddit and YouTube banners, GitHub social preview, each
+network's avatar, favicon, app icon…). It knows nothing about *your* brand. Each project brings its own colors, icon,
 fonts and layout in a small set of files, and calls into the core to render them.
 
 ## Showcase
@@ -30,7 +30,7 @@ not tied to any real product) demonstrating the core's layout helpers.
   <sub><code>SPECS.LOGO_SQUARE</code> — 512×512</sub>
 </p>
 
-→ [See every generated asset](docs/SHOWCASE.md) (favicon, app icon, LinkedIn/Discord/Reddit banners…).
+→ [See every generated asset](docs/SHOWCASE.md) (favicon, app icon, avatars, LinkedIn/Discord/Reddit/YouTube banners…).
 
 Regenerate it yourself:
 
@@ -76,15 +76,22 @@ Nothing in `src/` imports from `examples/` — the dependency only goes one way.
 |---------------------|------------|-------------------------------------|
 | `OG`                | 1200×630   | Open Graph / link preview image     |
 | `GENERIC_COVER`     | 1200×400   | Generic wide cover image, no fixed platform |
-| `TWITTER_BANNER`    | 1500×500   | Twitter/X profile banner            |
-| `LINKEDIN_BANNER`   | 720×121    | LinkedIn company page banner        |
-| `DISCORD_BANNER`    | 680×240    | Discord server banner               |
-| `REDDIT_BANNER`     | 1920×384   | Reddit community banner             |
+| `TWITTER_BANNER`    | 1500×500   | X header (the profile photo covers its bottom left) |
+| `LINKEDIN_BANNER`   | 4200×700   | LinkedIn page cover (the page logo covers its bottom left) |
+| `DISCORD_BANNER`    | 960×540    | Discord server banner (16:9)        |
+| `REDDIT_BANNER`     | 1920×384   | Reddit community banner (mobile crops the edges) |
+| `YOUTUBE_BANNER`    | 2560×1440  | YouTube channel banner              |
+| `YOUTUBE_SAFE_AREA` | 1546×423   | its centre, the only part every screen shows |
+| `GITHUB_SOCIAL_PREVIEW` | 1280×640 | a GitHub repository's social preview |
 | `FAVICON_16`        | 16×16      | favicon (small)                     |
 | `FAVICON_32`        | 32×32      | favicon (standard)                  |
 | `APPLE_TOUCH_ICON`  | 180×180    | iOS home-screen icon                |
 | `LOGO_SQUARE`       | 512×512    | square app icon / logo              |
 | `BUSINESS_CARD`     | 1004×650   | 85×55mm (ISO/EU) print business card, 300dpi, no bleed |
+
+`AVATARS` lists each network's profile picture, all square: `X` 400, `LINKEDIN` 400, `DISCORD` 512,
+`REDDIT` 256, `YOUTUBE` 800, `GITHUB` 500, `INSTAGRAM` 320, `TIKTOK` 200. All but LinkedIn crop it to a circle;
+fill the background (no transparency), since each network puts its own color behind it.
 
 Need a size that's not listed? `SPECS` is just a plain object — pass your own
 `{ width, height }` anywhere a spec is expected, or add to your own copy.
@@ -126,11 +133,11 @@ import {
   // layout
   bannerFrame, logoFrame, headerRow, recommendedGap, recommendedPadding,
   // specs
-  SPECS,
+  SPECS, AVATARS,
 } from 'brand-img-gen'
 ```
 
-- `SPECS` — see [Available specs](#available-specs) above.
+- `SPECS`, `AVATARS` — see [Available specs](#available-specs) above.
 - `renderVnode(vnode, w, h, fonts)` → PNG buffer.
 - `renderBanner(w, h, content, fonts, background, patternSvg?)` → PNG buffer, with an
   optional pattern layer composited underneath. `background` is a flat `RgbColor`.
