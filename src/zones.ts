@@ -21,6 +21,8 @@ export interface DeviceLayout {
   avatar?: { size: number; left: number; overlap: number; round: boolean }
   /** Other things drawn over the banner (px of the box), e.g. a server name. */
   overlays?: { reason: string; rect: Rect }[]
+  /** Corner radii of the whole header in px, top-left, top-right, bottom-right, bottom-left; default 12 each. */
+  radius?: [number, number, number, number]
   /** The network writes the display name over the banner, at its top or bottom left. */
   nameOnBanner?: 'top' | 'bottom'
 }
@@ -94,14 +96,14 @@ export const NETWORKS = {
     id: 'discord', label: 'Discord server', banner: SPECS.DISCORD_BANNER, avatar: AVATARS.DISCORD,
     devices: {
       // measured on a boosted server 2026-12-17, viewport 1536: top of the channel list, 303x130, image cover-cropped
-      // (centre); the server name header (49 px) sits over its top
+      // (centre); the server name header (49 px) sits over its top; only the list's top-left corner is rounded (12 px)
       desktop: {
-        label: 'channel list', box: { width: 303, height: 130 }, nameOnBanner: 'top',
+        label: 'channel list', box: { width: 303, height: 130 }, nameOnBanner: 'top', radius: [12, 0, 0, 0],
         overlays: [{ reason: 'server name', rect: { x: 0, y: 0, width: 303, height: 49 } }],
       },
       // measured 2026-12-17 (server profile preview in the settings; same card in invites): banner 298x120, cover (centre);
       // icon 64 px in a 3 px ring, 16 px from the left, 34 px of its 70 over the banner
-      card: { label: 'server card', box: { width: 298, height: 120 }, avatar: { size: 70, left: 16, overlap: 34, round: false } },
+      card: { label: 'server card', box: { width: 298, height: 120 }, radius: [16, 16, 16, 16], avatar: { size: 70, left: 16, overlap: 34, round: false } },
     },
   },
 } as const satisfies Record<string, NetworkLayout>

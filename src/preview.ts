@@ -32,6 +32,7 @@ export interface SocialPreviewOptions {
   sections?: PreviewSection[]
 }
 
+const px = (r: number[]) => r.map((n) => `${n}px`).join(' ')
 const pct = (n: number) => `${+(n * 100).toFixed(3)}%`
 
 function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, assets: SocialImages, options: SocialPreviewOptions): string {
@@ -53,15 +54,16 @@ function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, a
   const avatarHtml = avatar
     ? `<div class="avatar${avatar.round ? ' round' : ''}" style="width:${avatar.size}px;height:${avatar.size}px;margin:${-overlap}px 0 0 ${avatar.left}px">${assets.avatar ? dl('avatar', `<img data-from="${network.id}-avatar" alt="">`) : ''}</div>`
     : ''
+  const r = layout.radius ?? [12, 12, 12, 12]
   const nameOver = layout.nameOnBanner ? `<b class="over ${layout.nameOnBanner}">${esc(options.name)}</b>` : ''
   const head = avatar
-    ? `<div class="head">${avatarHtml}<div class="who"><b>${esc(options.name)}</b>${options.bio ? `<span>${esc(options.bio)}</span>` : ''}</div></div>`
+    ? `<div class="head" style="border-radius:${px([0, 0, r[2], r[3]])}">${avatarHtml}<div class="who"><b>${esc(options.name)}</b>${options.bio ? `<span>${esc(options.bio)}</span>` : ''}</div></div>`
     : ''
   return `<div class="variant">
   <h4>${esc(layout.label ?? device)} <span>${box.width}&times;${box.height}px</span></h4>
   <div class="stage" style="padding:${padY}px ${padX}px">
-    <div class="profile" style="width:${box.width}px">
-      <div class="banner" style="height:${box.height}px"><div class="shot"><div class="full" style="width:${imgW}px;height:${imgH}px;left:${-v.x * imgW}px;top:${-v.y * imgH}px">${assets.banner ? dl('banner', bannerImg + zones) : zones}</div></div>${nameOver}</div>
+    <div class="profile" style="width:${box.width}px;border-radius:${px(r)}">
+      <div class="banner" style="height:${box.height}px;border-radius:${px(head ? [r[0], r[1], 0, 0] : r)}"><div class="shot"><div class="full" style="width:${imgW}px;height:${imgH}px;left:${-v.x * imgW}px;top:${-v.y * imgH}px">${assets.banner ? dl('banner', bannerImg + zones) : zones}</div></div>${nameOver}</div>
       ${head}
     </div>
   </div>
