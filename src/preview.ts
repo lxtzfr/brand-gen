@@ -63,7 +63,7 @@ function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, a
   <h4>${esc(layout.label ?? device)} <span>${box.width}&times;${box.height}px</span></h4>
   <div class="stage" style="padding:${padY}px ${padX}px">
     <div class="profile" style="width:${box.width}px;border-radius:${px(r)}">
-      <div class="banner" style="height:${box.height}px;border-radius:${px(head ? [r[0], r[1], 0, 0] : r)}"><div class="shot"><div class="full" style="width:${imgW}px;height:${imgH}px;left:${-v.x * imgW}px;top:${-v.y * imgH}px">${assets.banner ? dl('banner', bannerImg + zones) : zones}</div></div>${nameOver}</div>
+      <div class="banner" style="height:${box.height}px;border-radius:${px(head && overlap > 0 ? [r[0], r[1], 0, 0] : r)}"><div class="shot"><div class="full" style="width:${imgW}px;height:${imgH}px;left:${-v.x * imgW}px;top:${-v.y * imgH}px">${assets.banner ? dl('banner', bannerImg + zones) : zones}</div></div>${nameOver}</div>
       ${head}
     </div>
   </div>

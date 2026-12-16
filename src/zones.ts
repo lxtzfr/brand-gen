@@ -16,7 +16,7 @@ export interface DeviceLayout {
   box: { width: number; height: number }
   /** Part of the uploaded image the box shows (fractions); default: a centred "cover" crop. */
   visible?: Rect
-  /** Profile picture overlapping the banner's bottom left: `overlap` px of it sit over the banner. */
+  /** Profile picture at the banner's bottom left: `overlap` px of it sit over the banner (negative: a gap under it). */
   avatar?: { size: number; left: number; overlap: number; round: boolean }
   /** Other things drawn over the banner (px of the box), e.g. a server name. */
   overlays?: { reason: string; rect: Rect }[]
@@ -45,6 +45,12 @@ const ytBand = (visibleWidth: number) => ({
   width: visibleWidth / YT.width,
   height: YT_SAFE.height / YT.height,
 })
+// The full-width band, cover-cropped (centred) to the box's ratio.
+const ytCover = (ratio: number) => {
+  const band = ytBand(YT.width)
+  const height = Math.min(band.height, YT.width / ratio / YT.height)
+  return { ...band, y: (1 - height) / 2, height }
+}
 export const NETWORKS = {
   x: {
     id: 'x', label: 'X / Twitter', banner: SPECS.TWITTER_BANNER, avatar: AVATARS.X,
@@ -68,11 +74,13 @@ export const NETWORKS = {
   youtube: {
     id: 'youtube', label: 'YouTube channel', banner: SPECS.YOUTUBE_BANNER, avatar: AVATARS.YOUTUBE,
     devices: {
-      // guides, 2026-12: desktop shows the full width as a 2560x423 band, centred
+      // measured on the live page 2026-12-17, viewport 1536: banner 1070x172, every corner rounded 16 px; YouTube serves the
+      // 2560x423 band (full width, centred) and cover-crops it a little more; photo 160 px, not over the banner: 34 px under
+      // it, flush with its left edge, the name 16 px to its right
       desktop: {
-        box: { width: 1060, height: 175 },
-        visible: ytBand(YT.width),
-        avatar: { size: 160, left: 16, overlap: 0, round: true },
+        box: { width: 1070, height: 172 }, radius: [16, 16, 16, 16],
+        visible: ytCover(1070 / 172),
+        avatar: { size: 160, left: 0, overlap: -34, round: true },
       },
       // guides, 2026-12: phones show the 1546x423 safe area (tablets 1855x423, treated as mobile: the safe area holds on both)
       mobile: {
