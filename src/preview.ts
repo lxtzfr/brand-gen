@@ -40,12 +40,14 @@ function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, a
   const zones = layoutZones(network, device)
     .map((z) => `<i class="zone${z.reason === 'cropped by the app' ? ' crop' : ''}" title="${esc(z.reason)}" style="left:${pct(z.rect.x)};top:${pct(z.rect.y)};width:${pct(z.rect.width)};height:${pct(z.rect.height)}"></i>`)
     .join('')
-  // The image is embedded once, in the downloads; the mock-ups copy its src (see PROFILE_SCRIPT).
+  // The image is embedded once, in a hidden store; the mock-ups copy its src and download it on click (PROFILE_SCRIPT).
+  const dl = (kind: 'banner' | 'avatar', inner: string) =>
+    `<a class="dl" data-from="${network.id}-${kind}" title="Download the ${kind}">${inner}</a>`
   const bannerImg = assets.banner ? `<img data-from="${network.id}-banner" alt="">` : ''
   const padX = Math.max(0, (imgW - box.width) / 2), padY = Math.max(0, (imgH - box.height) / 2)
   const overlap = avatar?.overlap ?? 0
   const avatarHtml = avatar
-    ? `<div class="avatar${avatar.round ? ' round' : ''}" style="width:${avatar.size}px;height:${avatar.size}px;margin:${-overlap}px 0 0 ${avatar.left}px">${assets.avatar ? `<img data-from="${network.id}-avatar" alt="">` : ''}</div>`
+    ? `<div class="avatar${avatar.round ? ' round' : ''}" style="width:${avatar.size}px;height:${avatar.size}px;margin:${-overlap}px 0 0 ${avatar.left}px">${assets.avatar ? dl('avatar', `<img data-from="${network.id}-avatar" alt="">`) : ''}</div>`
     : ''
   const nameOver = layout.nameOnBanner ? `<b class="over">${esc(options.name)}</b>` : ''
   const head = avatar
@@ -55,7 +57,7 @@ function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, a
   <h4>${device} <span>${box.width}&times;${box.height}px</span></h4>
   <div class="stage" style="padding:${padY}px ${padX}px">
     <div class="profile" style="width:${box.width}px">
-      <div class="banner" style="height:${box.height}px"><div class="shot"><div class="full" style="width:${imgW}px;height:${imgH}px;left:${-v.x * imgW}px;top:${-v.y * imgH}px">${bannerImg}${zones}</div></div>${nameOver}</div>
+      <div class="banner" style="height:${box.height}px"><div class="shot"><div class="full" style="width:${imgW}px;height:${imgH}px;left:${-v.x * imgW}px;top:${-v.y * imgH}px">${assets.banner ? dl('banner', bannerImg + zones) : zones}</div></div>${nameOver}</div>
       ${head}
     </div>
   </div>
@@ -69,12 +71,21 @@ function mocks(network: NetworkLayout, assets: SocialImages, options: SocialPrev
   return `<div class="variants">${variants}</div>`
 }
 
+// A network without a mapped layout (Instagram, TikTok): just its picture and the name, so it can still be checked and downloaded.
+function avatarOnly(id: SocialNetworkId, profile: SocialProfile, options: SocialPreviewOptions): string {
+  if (!profile.avatar) return ''
+  const round = SOCIAL_NETWORKS[id].avatarRound
+  return `<div class="variants"><div class="profile solo"><div class="head"><div class="avatar${round ? ' round' : ''}" style="width:96px;height:96px">\
+<a class="dl" data-from="${id}-avatar" title="Download the avatar"><img data-from="${id}-avatar" alt=""></a></div>\
+<div class="who"><b>${esc(options.name)}</b>${options.bio ? `<span>${esc(options.bio)}</span>` : ''}</div></div></div></div>`
+}
+
 function section(id: SocialNetworkId, profile: SocialProfile, options: SocialPreviewOptions): string {
   const info = SOCIAL_NETWORKS[id]
   const layout = (NETWORKS as Record<string, NetworkLayout>)[id]
   return `<section id="${id}">
 <h2>${esc(info.label)} <span>${info.banner ? `${info.banner.width}&times;${info.banner.height} banner &middot; ` : ''}${info.avatar.width}&times;${info.avatar.height} picture</span></h2>
-${profileCard(id, profile, layout ? mocks(layout, profile, options) : '', options.languages)}
+${profileCard(id, profile, layout ? mocks(layout, profile, options) : avatarOnly(id, profile, options), options.languages)}
 </section>`
 }
 
@@ -100,7 +111,7 @@ const CSS = `
   .profile { background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px #cbd5e1; }
   .banner { position: relative; background: #e2e8f0; border-radius: 12px 12px 0 0; }
   .shot { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
-  .full { position: absolute; } .full > img { width: 100%; height: 100%; display: block; }
+  .full { position: absolute; } .full img { width: 100%; height: 100%; display: block; }
   .zone { position: absolute; display: none; box-sizing: border-box; border: 1px solid var(--zone);
     background: repeating-linear-gradient(45deg, rgba(220, 38, 38, 0.45) 0 4px, transparent 4px 9px); }
   .zone.crop { background: repeating-linear-gradient(45deg, rgba(220, 38, 38, 0.45) 0 4px, rgba(15, 23, 42, 0.55) 4px 9px); }
@@ -111,6 +122,7 @@ const CSS = `
   .head { position: relative; z-index: 1; background: #fff; border-radius: 0 0 12px 12px; display: flex; align-items: flex-start; gap: 12px; padding: 0 16px 16px 0; }
   .avatar { flex: none; position: relative; box-sizing: border-box; border: 4px solid #fff; background: #cbd5e1; overflow: hidden; }
   .avatar.round { border-radius: 50%; } .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .profile.solo .head { padding: 16px; border-radius: 12px; }
   .who { display: flex; flex-direction: column; padding-top: 8px; } .who span { color: #64748b; }
 ${PROFILE_CSS}`
 
@@ -128,7 +140,7 @@ export function socialPreviewHtml(options: SocialPreviewOptions): string {
 <body class="zones">
 <header><h1>${esc(options.name)} &mdash; social preview</h1>
 <label><input type="checkbox" id="toggle" checked> Show hidden zones</label></header>
-<p class="intro">Per network: links to the page and its settings, images at real size, texts with their counter. Hatched = hidden or cropped by the network (dark hatch = cropped away); layouts are approximations (<code>src/zones.ts</code>).</p>
+<p class="intro">Per network: links to the page and its settings, the profile mock-ups (click a banner or a picture to download it), texts with their counter. Hatched = hidden or cropped by the network (dark hatch = cropped away); layouts are approximations (<code>src/zones.ts</code>).</p>
 ${extras}
 ${sections}
 <script>${PROFILE_SCRIPT}

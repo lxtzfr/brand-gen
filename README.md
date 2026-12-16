@@ -49,8 +49,8 @@ src/               core engine — generic, no brand knowledge
   render.ts         renderVnode/renderBanner/renderLayers/buildFavicon — the PNG/ICO pipeline
   specs.ts          SPECS — standard dimensions per asset type (OG, banners, favicon…)
   zones.ts          NETWORKS/maskedZones()/safeBox() — what each network hides of a banner
-  preview.ts        writeSocialPreview() — the one page per brand: mock-ups, links, downloads, texts
-  preview-profile.ts  that page's links, real-size downloads and texts with counters
+  preview.ts        writeSocialPreview() — the one page per brand: mock-ups, links, texts
+  preview-profile.ts  that page's links, embedded images and texts with counters
   social.ts         SOCIAL_NETWORKS (character limits), profileLinks(), assertLimits() — the social profile kit
   html.ts           escaping and image inlining for the page
   index.ts          public exports
@@ -167,12 +167,11 @@ import {
   overlay, mobile crop, YouTube's safe area…), as pixel rects of `spec`, per device.
 - `safeBox(spec, options?)` → the rect (px) hidden on no device, minus a recommended padding: lay your content out in it.
 - `writeSocialPreview(htmlPath, { name, bio?, languages?, networks, sections? })` → one self-contained HTML page per brand: per network the
-  profile header mock-ups (desktop and mobile, hidden zones hatched, with a toggle), "View page" / "Edit page" links, the
-  images to download at real size, and the texts per language with counter vs limit and a copy button; see
+  profile header mock-ups (desktop and mobile, hidden zones hatched, with a toggle), "View page" / "Edit page" links (a click on a
+  banner or a picture downloads it), and the texts per language with counter vs limit and a copy button; see
   `pnpm preview` (run `pnpm generate` first). Layouts live in `src/zones.ts`, with source and date per value.
 - `sections` adds sections before the networks, `{ title, note?, assets?: { label, path }[] }`: the assets (favicons, logos, OG…)
   are shown at real size with a download link, so the website's and the socials' assets live on one page.
-  Avatars are shown on a checkerboard, as a circle for the networks that crop them (`SOCIAL_NETWORKS[id].avatarRound`).
   YouTube without `id` links to `studio.youtube.com` (opens the signed-in channel).
 - `networks[id]` is a `SocialProfile`: `avatar`, `banner` (image paths), `handle` / `id` / `invite` (the links are built from
   them by `profileLinks(id, profile)`; an explicit `view`, `edit`, `editTexts` URL wins), `note`, and `texts`:
