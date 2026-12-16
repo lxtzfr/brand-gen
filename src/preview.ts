@@ -71,21 +71,30 @@ function mocks(network: NetworkLayout, assets: SocialImages, options: SocialPrev
   return `<div class="variants">${variants}</div>`
 }
 
-// A network without a mapped layout (Instagram, TikTok): just its picture and the name, so it can still be checked and downloaded.
-function avatarOnly(id: SocialNetworkId, profile: SocialProfile, options: SocialPreviewOptions): string {
-  if (!profile.avatar) return ''
-  const round = SOCIAL_NETWORKS[id].avatarRound
-  return `<div class="variants"><div class="profile solo"><div class="head"><div class="avatar${round ? ' round' : ''}" style="width:96px;height:96px">\
+// What the mock-ups don't show (a network without a mapped layout, a layout without the picture or the banner) is shown
+// plainly, still clickable, so every image of the kit can be checked and downloaded.
+function uncovered(id: SocialNetworkId, profile: SocialProfile, options: SocialPreviewOptions, mockHtml: string): string {
+  const shown = (kind: string) => mockHtml.includes(`class="dl" data-from="${id}-${kind}"`)
+  const parts: string[] = []
+  if (profile.avatar && !shown('avatar')) {
+    const round = SOCIAL_NETWORKS[id].avatarRound
+    parts.push(`<div class="profile solo"><div class="head"><div class="avatar${round ? ' round' : ''}" style="width:96px;height:96px">\
 <a class="dl" data-from="${id}-avatar" title="Download the avatar"><img data-from="${id}-avatar" alt=""></a></div>\
-<div class="who"><b>${esc(options.name)}</b>${options.bio ? `<span>${esc(options.bio)}</span>` : ''}</div></div></div></div>`
+<div class="who"><b>${esc(options.name)}</b>${options.bio ? `<span>${esc(options.bio)}</span>` : ''}</div></div></div>`)
+  }
+  if (profile.banner && !shown('banner')) {
+    parts.push(`<div class="profile solo"><a class="dl" data-from="${id}-banner" title="Download the banner"><img class="plain" data-from="${id}-banner" alt=""></a></div>`)
+  }
+  return parts.length ? `<div class="variants">${parts.join('')}</div>` : ''
 }
 
 function section(id: SocialNetworkId, profile: SocialProfile, options: SocialPreviewOptions): string {
   const info = SOCIAL_NETWORKS[id]
   const layout = (NETWORKS as Record<string, NetworkLayout>)[id]
+  const mockHtml = layout ? mocks(layout, profile, options) : ''
   return `<section id="${id}">
 <h2>${esc(info.label)} <span>${info.banner ? `${info.banner.width}&times;${info.banner.height} banner &middot; ` : ''}${info.avatar.width}&times;${info.avatar.height} picture</span></h2>
-${profileCard(id, profile, layout ? mocks(layout, profile, options) : avatarOnly(id, profile, options), options.languages)}
+${profileCard(id, profile, mockHtml + uncovered(id, profile, options, mockHtml), options.languages)}
 </section>`
 }
 
@@ -123,6 +132,7 @@ const CSS = `
   .avatar { flex: none; position: relative; box-sizing: border-box; border: 4px solid #fff; background: #cbd5e1; overflow: hidden; }
   .avatar.round { border-radius: 50%; } .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
   .profile.solo .head { padding: 16px; border-radius: 12px; }
+  .profile.solo { overflow: hidden; } .plain { display: block; width: 600px; max-width: 100%; }
   .who { display: flex; flex-direction: column; padding-top: 8px; } .who span { color: #64748b; }
 ${PROFILE_CSS}`
 
