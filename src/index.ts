@@ -8,3 +8,8 @@ export {
   recommendedGap, recommendedPadding, recommendedBoxRadius, RECOMMENDED_LOGO_ICON_RATIO,
   type FrameOptions, type LogoFrameOptions,
 } from './layout.js'
+export {
+  NETWORKS, maskedZones, safeBox, layoutZones, visibleRect,
+  type Device, type Rect, type MaskedZone, type DeviceLayout, type NetworkLayout, type NetworkId, type SafeBoxOptions,
+} from './zones.js'
+export { writeSocialPreview, socialPreviewHtml, type SocialPreviewOptions, type SocialPreviewAssets } from './preview.js'

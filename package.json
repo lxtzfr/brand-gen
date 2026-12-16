@@ -9,7 +9,9 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "generate": "tsx examples/generate.ts"
+    "generate": "tsx examples/generate.ts",
+    "preview": "tsx examples/preview.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource/inter": "^5.0.0",

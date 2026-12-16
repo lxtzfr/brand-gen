@@ -48,6 +48,8 @@ src/               core engine — generic, no brand knowledge
   layout.ts         bannerFrame/logoFrame/headerRow — recommended centering, gap & padding
   render.ts         renderVnode/renderBanner/renderLayers/buildFavicon — the PNG/ICO pipeline
   specs.ts          SPECS — standard dimensions per asset type (OG, banners, favicon…)
+  zones.ts          NETWORKS/maskedZones()/safeBox() — what each network hides of a banner
+  preview.ts        writeSocialPreview() — HTML mock of each network's profile header
   index.ts          public exports
 
 examples/           one project's "personalization" — swap this for your own brand
@@ -158,3 +160,9 @@ import {
   `scatterPattern`'s randomized confetti placement.
 - `bannerFrame` / `logoFrame` / `headerRow` — layout scaffolding with sensible defaults
   (see `src/layout.ts`), all overridable.
+- `maskedZones(spec, devices?)` → the areas the networks hide on a banner spec (profile picture
+  overlay, mobile crop, YouTube's safe area…), as pixel rects of `spec`, per device.
+- `safeBox(spec, options?)` → the rect (px) hidden on no device, minus a recommended padding: lay your content out in it.
+- `writeSocialPreview(htmlPath, { name, bio?, networks })` → one self-contained HTML page mocking each
+  network's profile header (desktop and mobile) with the hidden zones hatched and a toggle; see
+  `pnpm preview` (run `pnpm generate` first). Layouts live in `src/zones.ts`, with source and date per value.

@@ -1,0 +1,129 @@
+import { readFileSync, writeFileSync } from 'fs'
+import { extname } from 'path'
+import { NETWORKS, layoutZones, visibleRect, type Device, type DeviceLayout, type NetworkId, type NetworkLayout } from './zones.js'
+
+export interface SocialPreviewAssets {
+  /** Image path or data/http URL. Paths are inlined as data URLs so the page is self-contained. */
+  banner?: string
+  avatar?: string
+}
+
+export interface SocialPreviewOptions {
+  /** Shown as the profile's display name (and the page title). */
+  name: string
+  /** Optional tagline / bio under the name. */
+  bio?: string
+  networks: Partial<Record<NetworkId, SocialPreviewAssets>>
+}
+
+const MIME: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif' }
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const pct = (n: number) => `${+(n * 100).toFixed(3)}%`
+
+function toSrc(image: string): string {
+  if (/^(data|https?):/.test(image)) return image
+  const mime = MIME[extname(image).toLowerCase()]
+  if (!mime) throw new Error(`socialPreview: unsupported image type "${image}"`)
+  return `data:${mime};base64,${readFileSync(image).toString('base64')}`
+}
+
+function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, assets: SocialPreviewAssets, options: SocialPreviewOptions): string {
+  const { box, avatar } = layout
+  const spec = network.banner
+  const v = visibleRect(layout, spec)
+  // The whole uploaded image, scaled and shifted so its visible part fills the box.
+  const imgW = box.width / v.width
+  const imgH = (imgW * spec.height) / spec.width
+  const zones = layoutZones(network, device)
+    .map((z) => `<i class="zone${z.reason === 'cropped by the app' ? ' crop' : ''}" title="${esc(z.reason)}" style="left:${pct(z.rect.x)};top:${pct(z.rect.y)};width:${pct(z.rect.width)};height:${pct(z.rect.height)}"></i>`)
+    .join('')
+  const bannerImg = assets.banner
+    ? `<img src="${toSrc(assets.banner)}" alt="">`
+    : ''
+  const padX = Math.max(0, (imgW - box.width) / 2), padY = Math.max(0, (imgH - box.height) / 2)
+  const overlap = avatar?.overlap ?? 0
+  const avatarHtml = avatar
+    ? `<div class="avatar${avatar.round ? ' round' : ''}" style="width:${avatar.size}px;height:${avatar.size}px;margin:${-overlap}px 0 0 ${avatar.left}px">${assets.avatar ? `<img src="${toSrc(assets.avatar)}" alt="">` : ''}</div>`
+    : ''
+  const nameOver = layout.nameOnBanner ? `<b class="over">${esc(options.name)}</b>` : ''
+  const head = avatar
+    ? `<div class="head">${avatarHtml}<div class="who"><b>${esc(options.name)}</b>${options.bio ? `<span>${esc(options.bio)}</span>` : ''}</div></div>`
+    : ''
+  return `<div class="variant">
+  <h4>${device} <span>${box.width}&times;${box.height}px</span></h4>
+  <div class="stage" style="padding:${padY}px ${padX}px">
+    <div class="profile" style="width:${box.width}px">
+      <div class="banner" style="height:${box.height}px"><div class="shot"><div class="full" style="width:${imgW}px;height:${imgH}px;left:${-v.x * imgW}px;top:${-v.y * imgH}px">${bannerImg}${zones}</div></div>${nameOver}</div>
+      ${head}
+    </div>
+  </div>
+</div>`
+}
+
+function section(network: NetworkLayout, assets: SocialPreviewAssets, options: SocialPreviewOptions): string {
+  const variants = (Object.entries(network.devices) as [Device, DeviceLayout][])
+    .map(([device, layout]) => variant(network, device, layout, assets, options))
+    .join('\n')
+  return `<section>
+<h2>${esc(network.label)} <span>${network.banner.width}&times;${network.banner.height} banner &middot; ${network.avatar.width}&times;${network.avatar.height} picture</span></h2>
+<div class="variants">${variants}</div>
+</section>`
+}
+
+const CSS = `
+  :root { --zone: rgba(220, 38, 38, 0.75); }
+  body { margin: 0; padding: 32px; background: #f1f5f9; color: #0f172a; font: 14px/1.4 system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 24px; margin-bottom: 8px; }
+  h1 { margin: 0; font-size: 22px; }
+  label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+  h2 { margin: 40px 0 8px; font-size: 16px; } h2 span, h4 span { margin-left: 8px; font: 12px monospace; color: #64748b; font-weight: 400; }
+  h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #475569; }
+  .variants { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  .stage { box-sizing: content-box; }
+  .profile { background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px #cbd5e1; }
+  .banner { position: relative; background: #e2e8f0; border-radius: 12px 12px 0 0; }
+  .shot { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+  .full { position: absolute; } .full > img { width: 100%; height: 100%; display: block; }
+  .zone { position: absolute; display: none; box-sizing: border-box; border: 1px solid var(--zone);
+    background: repeating-linear-gradient(45deg, rgba(220, 38, 38, 0.45) 0 4px, transparent 4px 9px); }
+  .zone.crop { background: repeating-linear-gradient(45deg, rgba(220, 38, 38, 0.45) 0 4px, rgba(15, 23, 42, 0.55) 4px 9px); }
+  body.zones .shot { overflow: visible; }
+  body.zones .zone { display: block; }
+  body.zones .avatar { opacity: 0.55; }
+  .over { position: absolute; left: 12px; bottom: 8px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .head { position: relative; z-index: 1; background: #fff; border-radius: 0 0 12px 12px; display: flex; align-items: flex-start; gap: 12px; padding: 0 16px 16px 0; }
+  .avatar { flex: none; position: relative; box-sizing: border-box; border: 4px solid #fff; background: #cbd5e1; overflow: hidden; }
+  .avatar.round { border-radius: 50%; } .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .who { display: flex; flex-direction: column; padding-top: 8px; } .who span { color: #64748b; }
+`
+
+/** The HTML of a page that mocks each network's profile header, with what the network hides drawn as hatching. */
+export function socialPreviewHtml(options: SocialPreviewOptions): string {
+  const sections = (Object.keys(NETWORKS) as NetworkId[])
+    .filter((id) => options.networks[id])
+    .map((id) => section(NETWORKS[id], options.networks[id]!, options))
+    .join('\n')
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(options.name)} social preview</title>
+<style>${CSS}</style></head>
+<body class="zones">
+<header><h1>${esc(options.name)} &mdash; social preview</h1>
+<label><input type="checkbox" id="toggle" checked> Show hidden zones</label></header>
+<p>Hatched = hidden or cropped by the network (dark hatch = cropped away). Layouts are approximations: see <code>src/zones.ts</code>.</p>
+${sections}
+<script>
+  const toggle = document.getElementById('toggle')
+  toggle.addEventListener('change', () => document.body.classList.toggle('zones', toggle.checked))
+</script>
+</body></html>
+`
+}
+
+/** Writes the self-contained preview page to `htmlPath`. */
+export function writeSocialPreview(htmlPath: string, options: SocialPreviewOptions): void {
+  const html = socialPreviewHtml(options)
+  writeFileSync(htmlPath, html)
+  console.log(`social preview: ${Object.keys(options.networks).join(', ')} -> ${htmlPath} (${Math.round(html.length / 1024)} kB)`)
+}

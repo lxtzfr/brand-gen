@@ -1,0 +1,193 @@
+import { SPECS, AVATARS, type AssetSpec } from './specs.js'
+import { recommendedPadding } from './layout.js'
+
+export type Device = 'desktop' | 'mobile'
+
+export interface Rect { x: number; y: number; width: number; height: number }
+
+/** An area of a banner a network hides, on the listed device. `rect` is in pixels of the spec it was asked for. */
+export interface MaskedZone { device: Device; reason: string; rect: Rect }
+
+/** How one network shows a profile header on one device. Lengths are CSS pixels of the real page. */
+export interface DeviceLayout {
+  /** The banner as displayed. */
+  box: { width: number; height: number }
+  /** Part of the uploaded image the box shows (fractions); default: a centred "cover" crop. */
+  visible?: Rect
+  /** Profile picture overlapping the banner's bottom left: `overlap` px of it sit over the banner. */
+  avatar?: { size: number; left: number; overlap: number; round: boolean }
+  /** Other things drawn over the banner (px of the box), e.g. a server name. */
+  overlays?: { reason: string; rect: Rect }[]
+  /** The network writes the display name over the banner's bottom left. */
+  nameOnBanner?: boolean
+}
+
+export interface NetworkLayout {
+  id: string
+  label: string
+  banner: AssetSpec
+  avatar: AssetSpec
+  devices: Partial<Record<Device, DeviceLayout>>
+}
+
+// Layouts are approximations of the live pages (networks change them): source and date are next to each value.
+// "guides" = third-party size guides quoting YouTube's channel-art guidance (no official page was reachable);
+// the other px values are the public page layouts as remembered, not re-measured: recalibrate with screenshots.
+const YT = SPECS.YOUTUBE_BANNER
+const YT_SAFE = SPECS.YOUTUBE_SAFE_AREA
+const ytBand = (visibleWidth: number) => ({
+  x: (YT.width - visibleWidth) / 2 / YT.width,
+  y: (YT.height - YT_SAFE.height) / 2 / YT.height,
+  width: visibleWidth / YT.width,
+  height: YT_SAFE.height / YT.height,
+})
+export const NETWORKS = {
+  x: {
+    id: 'x', label: 'X / Twitter', banner: SPECS.TWITTER_BANNER, avatar: AVATARS.X,
+    devices: {
+      // x.com profile column 600 px wide, header 3:1, photo 133 px 16 px from the left, half over it (public page, 2026-12)
+      desktop: { box: { width: 600, height: 200 }, avatar: { size: 133, left: 16, overlap: 67, round: true } },
+      // X mobile app profile, ~390 px wide, header 3:1; photo ~80 px (2026-12)
+      mobile:  { box: { width: 390, height: 130 }, avatar: { size: 80, left: 16, overlap: 40, round: true } },
+    },
+  },
+  linkedin: {
+    id: 'linkedin', label: 'LinkedIn page', banner: SPECS.LINKEDIN_BANNER, avatar: AVATARS.LINKEDIN,
+    devices: {
+      // Page cover ~1128 px wide, 6:1; logo 120 px, 24 px from the left, bottom ~half over the cover (2026-12)
+      desktop: { box: { width: 1128, height: 188 }, avatar: { size: 120, left: 24, overlap: 60, round: false } },
+      // LinkedIn mobile app: cover cropped to ~4:1 (centre), logo ~72 px (2026-12)
+      mobile:  { box: { width: 390, height: 98 }, avatar: { size: 72, left: 16, overlap: 36, round: false } },
+    },
+  },
+  youtube: {
+    id: 'youtube', label: 'YouTube channel', banner: SPECS.YOUTUBE_BANNER, avatar: AVATARS.YOUTUBE,
+    devices: {
+      // guides, 2026-12: desktop shows the full width as a 2560x423 band, centred
+      desktop: {
+        box: { width: 1060, height: 175 },
+        visible: ytBand(YT.width),
+        avatar: { size: 160, left: 16, overlap: 0, round: true },
+      },
+      // guides, 2026-12: phones show the 1546x423 safe area (tablets 1855x423, treated as mobile: the safe area holds on both)
+      mobile: {
+        box: { width: 390, height: 107 },
+        visible: ytBand(YT_SAFE.width),
+        avatar: { size: 72, left: 16, overlap: 0, round: true },
+      },
+    },
+  },
+  reddit: {
+    id: 'reddit', label: 'Reddit community', banner: SPECS.REDDIT_BANNER, avatar: AVATARS.REDDIT,
+    devices: {
+      // reddit.com community header, banner 5:1 at ~960 px, icon 72 px, 16 px from the left, half over the banner (2026-12)
+      desktop: { box: { width: 960, height: 192 }, avatar: { size: 72, left: 16, overlap: 36, round: true } },
+      // Reddit mobile: banner shown ~3:1, sides cropped (centre) (2026-12)
+      mobile:  { box: { width: 390, height: 130 }, avatar: { size: 64, left: 16, overlap: 32, round: true } },
+    },
+  },
+  discord: {
+    id: 'discord', label: 'Discord server', banner: SPECS.DISCORD_BANNER, avatar: AVATARS.DISCORD,
+    devices: {
+      // Top of the channel list, 240 px wide, 16:9; the server name is drawn over a gradient on the bottom (2026-12)
+      desktop: {
+        box: { width: 240, height: 135 }, nameOnBanner: true,
+        overlays: [{ reason: 'server name and gradient', rect: { x: 0, y: 87, width: 240, height: 48 } }],
+      },
+    },
+  },
+} as const satisfies Record<string, NetworkLayout>
+
+export type NetworkId = keyof typeof NETWORKS
+
+const EPS = 1e-3
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
+
+function coverVisible(box: DeviceLayout['box'], spec: AssetSpec): Rect {
+  const boxRatio = box.width / box.height
+  const specRatio = spec.width / spec.height
+  if (boxRatio >= specRatio) { const h = specRatio / boxRatio; return { x: 0, y: (1 - h) / 2, width: 1, height: h } }
+  const w = boxRatio / specRatio
+  return { x: (1 - w) / 2, y: 0, width: w, height: 1 }
+}
+
+export function visibleRect(layout: DeviceLayout, spec: AssetSpec): Rect {
+  return layout.visible ?? coverVisible(layout.box, spec)
+}
+
+/** The zones of one device, as fractions (0..1) of the banner image. Includes the parts the app crops away. */
+export function layoutZones(network: NetworkLayout, device: Device): { reason: string; rect: Rect }[] {
+  const layout = network.devices[device]
+  if (!layout) return []
+  const v = visibleRect(layout, network.banner)
+  const zones: { reason: string; rect: Rect }[] = []
+  const add = (reason: string, x: number, y: number, width: number, height: number) => {
+    const x0 = clamp01(x), y0 = clamp01(y), x1 = clamp01(x + width), y1 = clamp01(y + height)
+    if (x1 - x0 > EPS && y1 - y0 > EPS) zones.push({ reason, rect: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } })
+  }
+  add('cropped by the app', 0, 0, v.x, 1)
+  add('cropped by the app', v.x + v.width, 0, 1 - v.x - v.width, 1)
+  add('cropped by the app', 0, 0, 1, v.y)
+  add('cropped by the app', 0, v.y + v.height, 1, 1 - v.y - v.height)
+  // box px -> image fraction
+  const fx = (px: number) => v.x + (px / layout.box.width) * v.width
+  const fy = (px: number) => v.y + (px / layout.box.height) * v.height
+  const addBox = (reason: string, r: Rect) => add(reason, fx(r.x), fy(r.y), (r.width / layout.box.width) * v.width, (r.height / layout.box.height) * v.height)
+  const a = layout.avatar
+  if (a && a.overlap > 0) {
+    addBox('profile picture', { x: a.left, y: layout.box.height - a.overlap, width: a.size, height: a.overlap })
+  }
+  for (const o of layout.overlays ?? []) addBox(o.reason, o.rect)
+  return zones
+}
+
+/** What the networks hide of a banner spec (matched by `spec.name`), in pixels of `spec`; every device unless given. */
+export function maskedZones(spec: AssetSpec, devices: Device[] = ['desktop', 'mobile']): MaskedZone[] {
+  const out: MaskedZone[] = []
+  for (const network of Object.values(NETWORKS) as NetworkLayout[]) {
+    if (network.banner.name !== spec.name) continue
+    for (const device of devices) {
+      for (const { reason, rect } of layoutZones(network, device)) {
+        out.push({
+          device, reason,
+          rect: {
+            x: Math.round(rect.x * spec.width), y: Math.round(rect.y * spec.height),
+            width: Math.round(rect.width * spec.width), height: Math.round(rect.height * spec.height),
+          },
+        })
+      }
+    }
+  }
+  return out
+}
+
+const area = (r: Rect) => Math.max(0, r.width) * Math.max(0, r.height)
+
+export interface SafeBoxOptions {
+  devices?: Device[]
+  /** Extra inset inside the safe box; default `recommendedPadding` of the box. */
+  padding?: number
+}
+
+/**
+ * The largest-ish rectangle of `spec` hidden on no device: each zone cuts the side that costs the least area,
+ * then the box is inset by a padding. For layouts, put content in this box.
+ */
+export function safeBox(spec: AssetSpec, options: SafeBoxOptions = {}): Rect {
+  let box: Rect = { x: 0, y: 0, width: spec.width, height: spec.height }
+  for (const { rect: z } of maskedZones(spec, options.devices)) {
+    const cuts: Rect[] = [
+      { ...box, width: z.x - box.x },                                                        // keep what is left of the zone
+      { ...box, x: z.x + z.width, width: box.x + box.width - z.x - z.width },                // right of it
+      { ...box, height: z.y - box.y },                                                       // above
+      { ...box, y: z.y + z.height, height: box.y + box.height - z.y - z.height },            // below
+    ]
+    const overlaps = z.x < box.x + box.width && z.x + z.width > box.x && z.y < box.y + box.height && z.y + z.height > box.y
+    if (overlaps) box = cuts.reduce((best, c) => (area(c) > area(best) ? c : best))
+  }
+  const padding = options.padding ?? recommendedPadding({ name: spec.name, width: box.width, height: box.height })
+  return {
+    x: Math.round(box.x + padding), y: Math.round(box.y + padding),
+    width: Math.max(0, Math.round(box.width - 2 * padding)), height: Math.max(0, Math.round(box.height - 2 * padding)),
+  }
+}
