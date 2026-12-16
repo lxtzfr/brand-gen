@@ -1,34 +1,25 @@
-import { readFileSync, writeFileSync } from 'fs'
-import { extname } from 'path'
-import { NETWORKS, layoutZones, visibleRect, type Device, type DeviceLayout, type NetworkId, type NetworkLayout } from './zones.js'
+import { writeFileSync } from 'fs'
+import { NETWORKS, layoutZones, visibleRect, type Device, type DeviceLayout, type NetworkLayout } from './zones.js'
+import { SOCIAL_NETWORKS, type SocialNetworkId, type SocialImages, type SocialProfile } from './social.js'
+import { esc } from './html.js'
+import { profileCard, PROFILE_CSS, PROFILE_SCRIPT } from './preview-profile.js'
 
-export interface SocialPreviewAssets {
-  /** Image path or data/http URL. Paths are inlined as data URLs so the page is self-contained. */
-  banner?: string
-  avatar?: string
-}
+export type SocialPreviewAssets = SocialImages
 
 export interface SocialPreviewOptions {
   /** Shown as the profile's display name (and the page title). */
   name: string
   /** Optional tagline / bio under the name. */
   bio?: string
-  networks: Partial<Record<NetworkId, SocialPreviewAssets>>
+  /** Language codes of the texts, in display order; default: the order they appear in. */
+  languages?: string[]
+  /** Per network: images, ids / links and texts. A network with only images still gets its mock-up. */
+  networks: Partial<Record<SocialNetworkId, SocialProfile>>
 }
 
-const MIME: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif' }
-
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const pct = (n: number) => `${+(n * 100).toFixed(3)}%`
 
-function toSrc(image: string): string {
-  if (/^(data|https?):/.test(image)) return image
-  const mime = MIME[extname(image).toLowerCase()]
-  if (!mime) throw new Error(`socialPreview: unsupported image type "${image}"`)
-  return `data:${mime};base64,${readFileSync(image).toString('base64')}`
-}
-
-function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, assets: SocialPreviewAssets, options: SocialPreviewOptions): string {
+function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, assets: SocialImages, options: SocialPreviewOptions): string {
   const { box, avatar } = layout
   const spec = network.banner
   const v = visibleRect(layout, spec)
@@ -38,13 +29,12 @@ function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, a
   const zones = layoutZones(network, device)
     .map((z) => `<i class="zone${z.reason === 'cropped by the app' ? ' crop' : ''}" title="${esc(z.reason)}" style="left:${pct(z.rect.x)};top:${pct(z.rect.y)};width:${pct(z.rect.width)};height:${pct(z.rect.height)}"></i>`)
     .join('')
-  const bannerImg = assets.banner
-    ? `<img src="${toSrc(assets.banner)}" alt="">`
-    : ''
+  // The image is embedded once, in the downloads; the mock-ups copy its src (see PROFILE_SCRIPT).
+  const bannerImg = assets.banner ? `<img data-from="${network.id}-banner" alt="">` : ''
   const padX = Math.max(0, (imgW - box.width) / 2), padY = Math.max(0, (imgH - box.height) / 2)
   const overlap = avatar?.overlap ?? 0
   const avatarHtml = avatar
-    ? `<div class="avatar${avatar.round ? ' round' : ''}" style="width:${avatar.size}px;height:${avatar.size}px;margin:${-overlap}px 0 0 ${avatar.left}px">${assets.avatar ? `<img src="${toSrc(assets.avatar)}" alt="">` : ''}</div>`
+    ? `<div class="avatar${avatar.round ? ' round' : ''}" style="width:${avatar.size}px;height:${avatar.size}px;margin:${-overlap}px 0 0 ${avatar.left}px">${assets.avatar ? `<img data-from="${network.id}-avatar" alt="">` : ''}</div>`
     : ''
   const nameOver = layout.nameOnBanner ? `<b class="over">${esc(options.name)}</b>` : ''
   const head = avatar
@@ -61,13 +51,19 @@ function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, a
 </div>`
 }
 
-function section(network: NetworkLayout, assets: SocialPreviewAssets, options: SocialPreviewOptions): string {
+function mocks(network: NetworkLayout, assets: SocialImages, options: SocialPreviewOptions): string {
   const variants = (Object.entries(network.devices) as [Device, DeviceLayout][])
     .map(([device, layout]) => variant(network, device, layout, assets, options))
     .join('\n')
-  return `<section>
-<h2>${esc(network.label)} <span>${network.banner.width}&times;${network.banner.height} banner &middot; ${network.avatar.width}&times;${network.avatar.height} picture</span></h2>
-<div class="variants">${variants}</div>
+  return `<div class="variants">${variants}</div>`
+}
+
+function section(id: SocialNetworkId, profile: SocialProfile, options: SocialPreviewOptions): string {
+  const info = SOCIAL_NETWORKS[id]
+  const layout = (NETWORKS as Record<string, NetworkLayout>)[id]
+  return `<section id="${id}">
+<h2>${esc(info.label)} <span>${info.banner ? `${info.banner.width}&times;${info.banner.height} banner &middot; ` : ''}${info.avatar.width}&times;${info.avatar.height} picture</span></h2>
+${profileCard(id, profile, layout ? mocks(layout, profile, options) : '', options.languages)}
 </section>`
 }
 
@@ -96,13 +92,13 @@ const CSS = `
   .avatar { flex: none; position: relative; box-sizing: border-box; border: 4px solid #fff; background: #cbd5e1; overflow: hidden; }
   .avatar.round { border-radius: 50%; } .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
   .who { display: flex; flex-direction: column; padding-top: 8px; } .who span { color: #64748b; }
-`
+${PROFILE_CSS}`
 
 /** The HTML of a page that mocks each network's profile header, with what the network hides drawn as hatching. */
 export function socialPreviewHtml(options: SocialPreviewOptions): string {
-  const sections = (Object.keys(NETWORKS) as NetworkId[])
+  const sections = (Object.keys(SOCIAL_NETWORKS) as SocialNetworkId[])
     .filter((id) => options.networks[id])
-    .map((id) => section(NETWORKS[id], options.networks[id]!, options))
+    .map((id) => section(id, options.networks[id]!, options))
     .join('\n')
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -111,9 +107,9 @@ export function socialPreviewHtml(options: SocialPreviewOptions): string {
 <body class="zones">
 <header><h1>${esc(options.name)} &mdash; social preview</h1>
 <label><input type="checkbox" id="toggle" checked> Show hidden zones</label></header>
-<p>Hatched = hidden or cropped by the network (dark hatch = cropped away). Layouts are approximations: see <code>src/zones.ts</code>.</p>
+<p class="intro">Per network: links to the page and its settings, images at real size, texts with their counter. Hatched = hidden or cropped by the network (dark hatch = cropped away); layouts are approximations (<code>src/zones.ts</code>).</p>
 ${sections}
-<script>
+<script>${PROFILE_SCRIPT}
   const toggle = document.getElementById('toggle')
   toggle.addEventListener('change', () => document.body.classList.toggle('zones', toggle.checked))
 </script>

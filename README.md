@@ -1,4 +1,4 @@
-# brand-img-gen
+# brand-gen
 
 A small TypeScript engine for generating brand image assets — OG images, social banners,
 square logos, favicons — from code instead of a design tool. Built on
@@ -49,7 +49,10 @@ src/               core engine — generic, no brand knowledge
   render.ts         renderVnode/renderBanner/renderLayers/buildFavicon — the PNG/ICO pipeline
   specs.ts          SPECS — standard dimensions per asset type (OG, banners, favicon…)
   zones.ts          NETWORKS/maskedZones()/safeBox() — what each network hides of a banner
-  preview.ts        writeSocialPreview() — HTML mock of each network's profile header
+  preview.ts        writeSocialPreview() — the one page per brand: mock-ups, links, downloads, texts
+  preview-profile.ts  that page's links, real-size downloads and texts with counters
+  social.ts         SOCIAL_NETWORKS (character limits), profileLinks(), assertLimits() — the social profile kit
+  html.ts           escaping and image inlining for the page
   index.ts          public exports
 
 examples/           one project's "personalization" — swap this for your own brand
@@ -136,7 +139,7 @@ import {
   bannerFrame, logoFrame, headerRow, recommendedGap, recommendedPadding,
   // specs
   SPECS, AVATARS,
-} from 'brand-img-gen'
+} from 'brand-gen'
 ```
 
 - `SPECS`, `AVATARS` — see [Available specs](#available-specs) above.
@@ -163,6 +166,13 @@ import {
 - `maskedZones(spec, devices?)` → the areas the networks hide on a banner spec (profile picture
   overlay, mobile crop, YouTube's safe area…), as pixel rects of `spec`, per device.
 - `safeBox(spec, options?)` → the rect (px) hidden on no device, minus a recommended padding: lay your content out in it.
-- `writeSocialPreview(htmlPath, { name, bio?, networks })` → one self-contained HTML page mocking each
-  network's profile header (desktop and mobile) with the hidden zones hatched and a toggle; see
+- `writeSocialPreview(htmlPath, { name, bio?, languages?, networks })` → one self-contained HTML page per brand: per network the
+  profile header mock-ups (desktop and mobile, hidden zones hatched, with a toggle), "View page" / "Edit page" links, the
+  images to download at real size, and the texts per language with counter vs limit and a copy button; see
   `pnpm preview` (run `pnpm generate` first). Layouts live in `src/zones.ts`, with source and date per value.
+- `networks[id]` is a `SocialProfile`: `avatar`, `banner` (image paths), `handle` / `id` / `invite` (the links are built from
+  them by `profileLinks(id, profile)`; an explicit `view`, `edit`, `editTexts` URL wins), `note`, and `texts`:
+  `{ field: 'bio', values: { en, fr } }` — `field` gives the label and the limit from `SOCIAL_NETWORKS[id].fields`
+  (X bio 160, LinkedIn tagline 120 / overview 2000, Discord 120, Reddit 500, YouTube 1000, GitHub bio 160 / repo 350,
+  Instagram 150, TikTok 80; sources in `src/social.ts`).
+- `assertLimits(networks)` throws when a text is over its limit (`overLimit` lists them): call it before generating.
