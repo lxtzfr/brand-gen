@@ -57,7 +57,7 @@ function variant(network: NetworkLayout, device: Device, layout: DeviceLayout, a
   const r = layout.radius ?? [12, 12, 12, 12]
   const nameOver = layout.nameOnBanner ? `<b class="over ${layout.nameOnBanner}">${esc(options.name)}</b>` : ''
   const head = avatar
-    ? `<div class="head" style="border-radius:${px([0, 0, r[2], r[3]])};padding-top:${Math.max(0, -overlap)}px">${avatarHtml}<div class="who"><b>${esc(options.name)}</b>${options.bio ? `<span>${esc(options.bio)}</span>` : ''}</div></div>`
+    ? `<div class="head${layout.nameBelow ? ' below' : ''}" style="border-radius:${px([0, 0, r[2], r[3]])};padding-top:${Math.max(0, -overlap)}px">${avatarHtml}<div class="who"><b>${esc(options.name)}</b>${options.bio ? `<span>${esc(options.bio)}</span>` : ''}</div></div>`
     : ''
   return `<div class="variant">
   <h4>${esc(layout.label ?? device)} <span>${box.width}&times;${box.height}px</span></h4>
@@ -144,6 +144,7 @@ const CSS = `
   .head { position: relative; z-index: 1; background: #fff; border-radius: 0 0 12px 12px; display: flex; align-items: flex-start; gap: 12px; padding: 0 16px 16px 0; }
   .avatar { flex: none; position: relative; box-sizing: border-box; border: 4px solid #fff; background: #cbd5e1; overflow: hidden; }
   .avatar.round { border-radius: 50%; } .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .head.below { flex-direction: column; gap: 4px; } .head.below .who { padding: 0 0 0 16px; }
   .profile.solo .head { padding: 16px; border-radius: 12px; }
   .profile.solo { overflow: hidden; } .plain { display: block; width: 600px; max-width: 100%; }
   .who { display: flex; flex-direction: column; padding-top: 8px; } .who span { color: #64748b; }
