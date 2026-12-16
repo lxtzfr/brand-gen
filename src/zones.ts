@@ -32,7 +32,7 @@ export interface NetworkLayout {
 
 // Layouts are approximations of the live pages (networks change them): source and date are next to each value.
 // "guides" = third-party size guides quoting YouTube's channel-art guidance (no official page was reachable);
-// the other px values are the public page layouts as remembered, not re-measured: recalibrate with screenshots.
+// the other px values are the public page layouts as remembered, not re-measured (except where a value says "measured"): recalibrate with screenshots.
 const YT = SPECS.YOUTUBE_BANNER
 const YT_SAFE = SPECS.YOUTUBE_SAFE_AREA
 const ytBand = (visibleWidth: number) => ({
@@ -54,8 +54,9 @@ export const NETWORKS = {
   linkedin: {
     id: 'linkedin', label: 'LinkedIn page', banner: SPECS.LINKEDIN_BANNER, avatar: AVATARS.LINKEDIN,
     devices: {
-      // Page cover ~1128 px wide, 6:1; logo 120 px, 24 px from the left, bottom ~half over the cover (2026-12)
-      desktop: { box: { width: 1128, height: 188 }, avatar: { size: 120, left: 24, overlap: 60, round: false } },
+      // measured on the live page 2026-12-16, viewport 1536: cover 804x134 (6:1); logo 128 px incl. its 4 px white border,
+      // 24 px from the cover's left, top 70 px down, so 64 px of it (48% of the height) sit over the cover
+      desktop: { box: { width: 804, height: 134 }, avatar: { size: 128, left: 24, overlap: 64, round: false } },
       // LinkedIn mobile app: cover cropped to ~4:1 (centre), logo ~72 px (2026-12)
       mobile:  { box: { width: 390, height: 98 }, avatar: { size: 72, left: 16, overlap: 36, round: false } },
     },
