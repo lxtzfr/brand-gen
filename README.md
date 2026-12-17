@@ -1,5 +1,7 @@
 # brand-gen
 
+**[brandgen.lxtz.fr](https://brandgen.lxtz.fr)**: a tour, and the example brand's [live preview page](https://brandgen.lxtz.fr/social-preview.html).
+
 A small TypeScript engine for generating brand image assets — OG images, social banners,
 square logos, favicons — from code instead of a design tool. Built on
 [satori](https://github.com/vercel/satori) (flexbox → SVG), [resvg](https://github.com/RazrFalcon/resvg)
@@ -32,8 +34,8 @@ not tied to any real product) demonstrating the core's layout helpers.
 
 → [See every generated asset](docs/SHOWCASE.md) (favicon, app icon, avatars, LinkedIn/Discord/Reddit/YouTube banners…).
 
-→ [The social preview page](docs/social-preview.html) of the same brand
-([open it rendered](https://htmlpreview.github.io/?https://github.com/lxtzfr/brand-gen/blob/main/docs/social-preview.html)):
+→ [The social preview page](https://brandgen.lxtz.fr/social-preview.html) of the same brand
+([`docs/social-preview.html`](docs/social-preview.html)):
 each network's profile mocked at its real size on desktop and mobile, with what the network hides hatched, the edit /
 view links and the texts with their character counters. Click a banner or a picture to download it.
 

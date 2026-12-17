@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brand Gen: brand images from code, right for every network</title>
+<meta name="description" content="Generate a brand's favicon, logo, OG image, social banners and avatars from TypeScript templates, laid out around what each network hides, with one preview page per brand.">
+<meta property="og:title" content="Brand Gen">
+<meta property="og:description" content="Brand images from code, laid out around what each network hides, with one preview page per brand.">
+<meta property="og:image" content="https://brandgen.lxtz.fr/showcase/og.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #101113;
+    --panel: #1a1b1e;
+    --line: #2c2e33;
+    --text: #e9ecef;
+    --muted: #9ba1a8;
+    --accent: #e64980;
+    --grape: #be4bdb;
+    --blue: #228be6;
+    --teal: #12b886;
+    --yellow: #fab005;
+    --orange: #fd7e14;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); }
+  .brand img { width: 28px; height: 28px; }
+  nav .links { display: flex; gap: 22px; font-size: 15px; }
+  nav .links a { color: var(--muted); }
+
+  header.hero { padding: 64px 0 40px; text-align: center; }
+  .hero h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.1; margin: 0 0 18px; letter-spacing: -0.02em; }
+  .hero h1 span {
+    background: linear-gradient(90deg, var(--accent), var(--grape));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p { color: var(--muted); font-size: 19px; max-width: 680px; margin: 0 auto 30px; }
+  .cta { display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn { display: inline-block; padding: 11px 20px; border-radius: 8px; font-weight: 600; border: 1px solid var(--line); color: var(--text); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:hover { text-decoration: none; filter: brightness(1.1); }
+
+  /* A window: a code sample or a screenshot of the made-up "Acme" brand's preview page. */
+  .term {
+    margin: 48px auto 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0b0c0e;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+    text-align: left;
+  }
+  .term .bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .term .bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--line); display: inline-block; }
+  .term .bar span { margin-left: 8px; }
+  .term pre { margin: 0; padding: 16px 18px; border: 0; border-radius: 0; background: none; }
+  .p { color: var(--teal); }
+  .c { color: var(--text); font-weight: 600; }
+  .o { color: var(--muted); }
+  .k { color: var(--yellow); }
+  .v { color: var(--blue); }
+  .h { color: var(--accent); }
+
+  section { padding: 80px 0 0; }
+  section h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  section .lead { color: var(--muted); margin: 0 0 32px; max-width: 720px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+
+  .feature { display: grid; grid-template-columns: 1fr 1.6fr; gap: 40px; align-items: center; margin-bottom: 64px; }
+  .feature.flip { grid-template-columns: 1.6fr 1fr; }
+  .feature.flip .text { order: 2; }
+  .feature .term { margin: 0; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); }
+  .feature h3 { font-size: 22px; margin: 0 0 10px; }
+  .feature ul { margin: 0; padding-left: 20px; color: var(--muted); }
+  .feature li { margin: 4px 0; }
+
+  .install { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 32px; }
+  .install ol { margin: 0 0 16px; padding-left: 20px; color: var(--muted); }
+  .install li { margin: 8px 0; }
+  pre { margin: 8px 0 0; padding: 14px 16px; background: #0b0c0e; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; background: #0b0c0e; border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; color: var(--text); font-size: 14px; }
+  pre code { background: none; border: 0; padding: 0; }
+
+  footer { margin-top: 96px; padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  .shot { display: block; width: 100%; height: auto; background: #f1f5f9; }
+  .term.wide { max-width: 1000px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+  .gallery figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .gallery img { display: block; width: 100%; height: auto; }
+  .gallery figcaption { padding: 8px 14px; font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 800px) {
+    .feature, .feature.flip { grid-template-columns: 1fr; }
+    .feature.flip .text { order: 0; }
+    nav .links { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#"><img src="icon.svg" alt="">Brand Gen</a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#tour">Tour</a>
+      <a href="social-preview.html">Live preview</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/lxtzfr/brand-gen">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1>Brand images from code,<br><span>right for every network</span></h1>
+    <p>Write your favicon, logo, OG image, banners and avatars as TypeScript templates, render them at every network's size, and keep your content out of what each network hides: the profile picture, the server name, the mobile crop.</p>
+    <div class="cta">
+      <a class="btn primary" href="#install">Install</a>
+      <a class="btn" href="social-preview.html">Open the live preview</a>
+      <a class="btn" href="https://github.com/lxtzfr/brand-gen">View on GitHub</a>
+    </div>
+    <div class="term wide">
+      <div class="bar"><i></i><i></i><i></i><span>social-preview.html, X</span></div>
+      <img class="shot" src="screenshots/profiles.png" alt="The X profile mocked on desktop and mobile, the photo's area hatched in red">
+    </div>
+  </header>
+
+  <section id="features">
+    <h2>One source for every brand image</h2>
+    <p class="lead">A small engine, no design tool: the core renders and knows the networks, your project brings its colors, icon, fonts and layouts.</p>
+    <div class="grid">
+      <div class="card"><h3><i class="dot" style="background: var(--accent)"></i>Templates in code</h3><p>Flexbox layouts in TypeScript, rendered by satori, resvg and sharp: change a color or a tagline, run <code>pnpm generate</code>, every image follows.</p></div>
+      <div class="card"><h3><i class="dot" style="background: var(--grape)"></i>Every standard size</h3><p><code>SPECS</code> and <code>AVATARS</code>: OG, X, LinkedIn, Discord, Reddit and YouTube banners, each network's picture, favicons and app icons, packed into a <code>.ico</code>.</p></div>
+      <div class="card"><h3><i class="dot" style="background: var(--blue)"></i>What networks hide</h3><p>Each layout is measured on the live pages: <code>maskedZones()</code> lists what a banner loses, <code>safeFrame()</code> keeps your content in what every device shows.</p></div>
+      <div class="card"><h3><i class="dot" style="background: var(--teal)"></i>A preview page per brand</h3><p>Each profile mocked at its real size on desktop and mobile, hidden zones hatched, the site's logo and every favicon size. A click downloads an image.</p></div>
+      <div class="card"><h3><i class="dot" style="background: var(--yellow)"></i>Links and texts</h3><p>The page and settings URLs of each profile, the bio and descriptions per language with a counter against each network's limit and a copy button.</p></div>
+      <div class="card"><h3><i class="dot" style="background: var(--orange)"></i>Limits checked</h3><p><code>assertLimits()</code> fails the build when a text is longer than the network allows, so a cut bio never ships.</p></div>
+    </div>
+  </section>
+
+  <section id="tour">
+    <h2>A quick tour</h2>
+    <p class="lead">Everything below comes from the repository's example, a made-up brand called "Acme".</p>
+
+    <div class="feature">
+      <div class="text">
+        <h3>A banner is a function</h3>
+        <ul>
+          <li>Build the tree with <code>div</code>, <code>span</code>, <code>img</code> and your own components</li>
+          <li><code>safeFrame</code> centres it in what no device hides</li>
+          <li><code>renderBanner</code> adds the background and the pattern</li>
+        </ul>
+      </div>
+      <div class="term">
+        <div class="bar"><i></i><i></i><i></i><span>templates.ts</span></div>
+<pre><code><span class="k">export function</span> <span class="h">tplTwitterBanner</span>(): VNode {
+  <span class="k">return</span> <span class="h">safeFrame</span>(SPECS.TWITTER_BANNER, { gap: <span class="v">24</span> },
+    <span class="h">headerRow</span>(<span class="v">18</span>, <span class="h">iconBox</span>(<span class="v">64</span>, <span class="v">38</span>), <span class="h">brandText</span>(<span class="v">52</span>)),
+    <span class="h">sloganBlock</span>(<span class="v">52</span>),
+  )
+}
+
+<span class="o">// generate.ts</span>
+<span class="h">save</span>(<span class="p">'twitter-banner.png'</span>, <span class="k">await</span> <span class="h">renderBanner</span>(
+  <span class="v">1500</span>, <span class="v">500</span>, <span class="h">tplTwitterBanner</span>(), fonts, BG, pattern))</code></pre>
+        <img class="shot" src="showcase/twitter-banner.png" alt="The generated X banner" style="border-top: 1px solid var(--line)">
+      </div>
+    </div>
+
+    <div class="feature flip">
+      <div class="text">
+        <h3>What the network hides, hatched</h3>
+        <ul>
+          <li>Reddit shows a thin band of your 5:1 file on desktop: the rest is cut</li>
+          <li>Red hatching marks the picture, the server name or the crop</li>
+          <li>Measured on the real pages, with the date next to each value</li>
+        </ul>
+      </div>
+      <div class="term">
+        <div class="bar"><i></i><i></i><i></i><span>social-preview.html, Reddit</span></div>
+        <img class="shot" src="screenshots/reddit.png" alt="The Reddit community header with its cropped band hatched">
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="text">
+        <h3>The website's images too</h3>
+        <ul>
+          <li>The logo once as SVG and once as PNG, side by side</li>
+          <li>The OG image, and a download button per file with its size</li>
+          <li>One page to check the whole brand before shipping it</li>
+        </ul>
+      </div>
+      <div class="term">
+        <div class="bar"><i></i><i></i><i></i><span>social-preview.html, Website</span></div>
+        <img class="shot" src="screenshots/website.png" alt="The website section: logo as SVG and PNG, OG image, a button per favicon size">
+      </div>
+    </div>
+
+    <div class="gallery">
+      <figure><img src="showcase/og.png" alt=""><figcaption>OG image, 1200&times;630</figcaption></figure>
+      <figure><img src="showcase/discord-profile-banner.png" alt=""><figcaption>Discord bot banner, 680&times;240</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="install">
+      <h2>Install</h2>
+      <ol>
+        <li>Node 22+ and pnpm: <code>pnpm add github:lxtzfr/brand-gen</code>.</li>
+        <li>Copy the repository's <code>examples/</code> folder into your project: colors, icon, fonts, components, templates, the generator and the preview page.</li>
+        <li>Swap the colors and the icon for yours, adjust the templates, then:
+<pre><code>pnpm generate   # every image, at every size
+pnpm preview    # the preview page: mock-ups, links, texts</code></pre></li>
+      </ol>
+      <p style="color: var(--muted); margin: 0">The whole API (<code>renderBanner</code>, <code>safeFrame</code>, <code>maskedZones</code>, <code>writeSocialPreview</code>…) and every size are in the <a href="https://github.com/lxtzfr/brand-gen#readme">README</a>.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>brand-gen · MIT license</span>
+    <a href="https://github.com/lxtzfr/brand-gen">github.com/lxtzfr/brand-gen</a>
+  </footer>
+</div>
+</body>
+</html>
