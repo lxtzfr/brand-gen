@@ -39,6 +39,11 @@ Also generated: [`favicon.svg`](showcase/favicon.svg), [`favicon-16.png`](showca
 <img src="showcase/discord-banner.png" width="500"><br>
 <sub><code>SPECS.DISCORD_BANNER</code> — 960×540</sub>
 
+## Discord bot profile banner
+
+<img src="showcase/discord-profile-banner.png" width="500"><br>
+<sub><code>SPECS.DISCORD_PROFILE_BANNER</code> — 680×240</sub>
+
 ## LinkedIn banner
 
 <img src="showcase/linkedin-banner.png" width="700"><br>

@@ -12,6 +12,7 @@ export {
   NETWORKS, maskedZones, safeBox, layoutZones, visibleRect,
   type Device, type Rect, type MaskedZone, type DeviceLayout, type NetworkLayout, type NetworkId, type SafeBoxOptions,
 } from './zones.js'
+export { safeFrame, type SafeFrameOptions } from './safe-frame.js'
 export {
   SOCIAL_NETWORKS, buildLinks, profileLinks, resolveText, textLength, overLimit, assertLimits,
   type SocialNetworkId, type SocialNetworkInfo, type FieldLimit, type SocialIds, type ProfileLinks, type SocialImages, type SocialText, type SocialProfile,

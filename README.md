@@ -32,10 +32,16 @@ not tied to any real product) demonstrating the core's layout helpers.
 
 → [See every generated asset](docs/SHOWCASE.md) (favicon, app icon, avatars, LinkedIn/Discord/Reddit/YouTube banners…).
 
-Regenerate it yourself:
+→ [The social preview page](docs/social-preview.html) of the same brand
+([open it rendered](https://htmlpreview.github.io/?https://github.com/lxtzfr/brand-gen/blob/main/docs/social-preview.html)):
+each network's profile mocked at its real size on desktop and mobile, with what the network hides hatched, the edit /
+view links and the texts with their character counters. Click a banner or a picture to download it.
+
+Regenerate both yourself:
 
 ```sh
-pnpm generate
+pnpm generate   # the images, into docs/showcase/
+pnpm preview    # the page, into docs/social-preview.html
 ```
 
 ## How it's organized
@@ -49,6 +55,7 @@ src/               core engine — generic, no brand knowledge
   render.ts         renderVnode/renderBanner/renderLayers/buildFavicon — the PNG/ICO pipeline
   specs.ts          SPECS — standard dimensions per asset type (OG, banners, favicon…)
   zones.ts          NETWORKS/maskedZones()/safeBox() — what each network hides of a banner
+  safe-frame.ts     safeFrame() — bannerFrame whose content stays in safeBox()
   preview.ts        writeSocialPreview() — the one page per brand: mock-ups, links, texts
   preview-profile.ts  that page's links, embedded images and texts with counters
   social.ts         SOCIAL_NETWORKS (character limits), profileLinks(), assertLimits() — the social profile kit
@@ -56,7 +63,7 @@ src/               core engine — generic, no brand knowledge
   index.ts          public exports
 
 examples/           one project's "personalization" — swap this for your own brand
-  colors.ts, icon.ts, fonts.ts, components.ts, pattern.ts, templates.ts, generate.ts
+  colors.ts, icon.ts, fonts.ts, components.ts, pattern.ts, templates.ts, generate.ts, preview.ts
 ```
 
 Each brand's personalization is a self-contained set of files:
@@ -70,6 +77,7 @@ Each brand's personalization is a self-contained set of files:
 | `pattern.ts`    | (optional) background pattern, built on `scatterPattern`     |
 | `templates.ts`  | one function per asset (`tplOG`, `tplTwitterBanner`, …)      |
 | `generate.ts`   | orchestrates rendering and writes/copies the output files    |
+| `preview.ts`    | the social kit (links, texts) and the preview page           |
 
 Nothing in `src/` imports from `examples/` — the dependency only goes one way.
 
@@ -97,7 +105,8 @@ Nothing in `src/` imports from `examples/` — the dependency only goes one way.
 
 `AVATARS` lists each network's profile picture, all square: `X` 400, `LINKEDIN` 400, `DISCORD` 512,
 `REDDIT` 256, `YOUTUBE` 800, `GITHUB` 500, `INSTAGRAM` 320, `TIKTOK` 200. All but LinkedIn crop it to a circle;
-fill the background (no transparency), since each network puts its own color behind it.
+fill the background (no transparency), since each network puts its own color behind it. `DISCORD` is a bot's picture:
+a Discord server's profile shows none (its channel list only has the banner).
 
 Need a size that's not listed? `SPECS` is just a plain object — pass your own
 `{ width, height }` anywhere a spec is expected, or add to your own copy.
@@ -106,9 +115,9 @@ Need a size that's not listed? `SPECS` is just a plain object — pass your own
 
 1. Copy the `examples/` directory into your own project as a starting point.
 2. Swap `colors.ts` and `icon.ts` for your own.
-3. Adjust `templates.ts` — use `bannerFrame(spec, options, ...children)` for the outer
-   frame (recommended gap/padding are computed from the spec, or pass your own) and
-   `SPECS.*` for standard dimensions. You're not required to use `bannerFrame` at all —
+3. Adjust `templates.ts` — use `safeFrame(spec, options, ...children)` for a network banner (the content stays out of
+   what the network hides), `bannerFrame(spec, options, ...children)` for the rest (recommended gap/padding are
+   computed from the spec, or pass your own) and `SPECS.*` for standard dimensions. You're not required to use `bannerFrame` at all —
    it's a convenience, not a contract; build the `div`/`span`/`img` tree however you want
    as long as it renders at the target width/height.
 4. Point `generate.ts` at wherever your project wants the output files.
@@ -137,7 +146,7 @@ import {
   // rendering
   renderVnode, renderBanner, renderLayers, buildFavicon,
   // layout
-  bannerFrame, logoFrame, headerRow, recommendedGap, recommendedPadding,
+  bannerFrame, safeFrame, logoFrame, headerRow, recommendedGap, recommendedPadding,
   // specs
   SPECS, AVATARS,
 } from 'brand-gen'
@@ -167,10 +176,12 @@ import {
 - `maskedZones(spec, devices?)` → the areas the networks hide on a banner spec (profile picture
   overlay, mobile crop, YouTube's safe area…), as pixel rects of `spec`, per device.
 - `safeBox(spec, options?)` → the rect (px) hidden on no device, minus a recommended padding: lay your content out in it.
+- `safeFrame(spec, options?, ...children)` → like `bannerFrame`, with the children centred in `safeBox(spec)`.
 - `writeSocialPreview(htmlPath, { name, bio?, languages?, networks, sections? })` → one self-contained HTML page per brand: per network the
-  profile header mock-ups (desktop and mobile, Discord's channel list, hidden zones hatched, with a toggle), "View page" / "Edit page" links (a click on a
+  profile header mock-ups (desktop and mobile, Discord's channel list and bot popout, hidden zones hatched, with a toggle), "View page" / "Edit page" links (a click on a
   banner or a picture downloads it), and the texts per language with counter vs limit and a copy button; see
-  `pnpm preview` (run `pnpm generate` first). Layouts live in `src/zones.ts`, with source and date per value.
+  `pnpm preview` (run `pnpm generate` first). Layouts live in `src/zones.ts`, with source and date per value (most
+  measured on the live pages in 2026-12; mobile layouts are partly approximations).
 - `sections` adds sections before the networks, `{ title, note?, icons?, assets?, files? }`: `icons` side by side at the same
   size (the logo as SVG and as PNG), `assets` the large images (OG…) at most 640 px wide, `files` a download button per file
   with its size (every favicon and app icon size), so the website's and the socials' assets live on one page.
@@ -178,6 +189,6 @@ import {
 - `networks[id]` is a `SocialProfile`: `avatar`, `banner` (image paths), `handle` / `id` / `invite` (the links are built from
   them by `profileLinks(id, profile)`; an explicit `view`, `edit`, `editTexts` URL wins), `note`, and `texts`:
   `{ field: 'bio', values: { en, fr } }` — `field` gives the label and the limit from `SOCIAL_NETWORKS[id].fields`
-  (X bio 160, LinkedIn tagline 120 / overview 2000, Discord 120, Reddit 500, YouTube 1000, GitHub bio 160 / repo 350,
+  (X bio 160, LinkedIn tagline 120 / overview 2000, Discord 120, Discord bot about 400, Reddit 500, YouTube 1000, GitHub bio 160 / repo 350,
   Instagram 150, TikTok 80; sources in `src/social.ts`).
 - `assertLimits(networks)` throws when a text is over its limit (`overLimit` lists them): call it before generating.

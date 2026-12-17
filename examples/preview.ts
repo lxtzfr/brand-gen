@@ -1,4 +1,3 @@
-import { mkdirSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -7,11 +6,10 @@ import { writeSocialPreview, assertLimits, AVATARS, SPECS, safeBox, maskedZones,
 // Needs `pnpm generate` first: it renders the banners and pictures this page mocks up.
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const SHOWCASE = resolve(__dirname, '../docs/showcase')
-const OUT = resolve(__dirname, '../out')
 const png = (name: string) => resolve(SHOWCASE, `${name}.png`)
 
-mkdirSync(OUT, { recursive: true })
-export const previewPath = resolve(OUT, 'social-preview.html')
+// Committed next to the showcase, so the README can link a ready page.
+export const previewPath = resolve(__dirname, '../docs/social-preview.html')
 
 // One entry per network: its images, who it is (the library builds the links from it; an explicit
 // `view` / `edit` / `editTexts` URL wins) and the texts to paste, per language. `field` gives the label and the limit.
@@ -55,6 +53,11 @@ const kit: SocialPreviewOptions = {
       note: 'Banner needs boost level 2.',
       texts: [{ field: 'description', values: { en: 'Help, builds and ideas around Acme products.', fr: 'Aide, montages et idées autour des produits Acme.' } }],
     },
+    discordBot: {
+      banner: png(SPECS.DISCORD_PROFILE_BANNER.name), avatar: png(AVATARS.DISCORD.name), id: '000000000000000000',
+      note: 'A bot that posts on the server: picture and banner on the developer portal.',
+      texts: [{ field: 'about', values: { en: 'The Acme bot: drop alerts and anvil tracking.', fr: 'Le bot Acme : alertes de chute et suivi des enclumes.' } }],
+    },
     github: {
       avatar: png(AVATARS.GITHUB.name), handle: 'acme',
       texts: [{ field: 'bio', values: { en: 'Open-source anvils.', fr: 'Enclumes open source.' } }],
@@ -67,6 +70,6 @@ const kit: SocialPreviewOptions = {
 assertLimits(kit.networks)
 writeSocialPreview(previewPath, kit)
 
-for (const spec of [SPECS.TWITTER_BANNER, SPECS.LINKEDIN_BANNER, SPECS.YOUTUBE_BANNER, SPECS.REDDIT_BANNER, SPECS.DISCORD_BANNER]) {
+for (const spec of [SPECS.TWITTER_BANNER, SPECS.LINKEDIN_BANNER, SPECS.YOUTUBE_BANNER, SPECS.REDDIT_BANNER, SPECS.DISCORD_BANNER, SPECS.DISCORD_PROFILE_BANNER]) {
   console.log(spec.name, 'zones:', maskedZones(spec).length, 'safe box:', JSON.stringify(safeBox(spec)))
 }

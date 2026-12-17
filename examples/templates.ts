@@ -1,4 +1,4 @@
-import { div, span, bannerFrame, logoFrame, headerRow, img, SPECS, type VNode, type AssetSpec } from '../src/index.js'
+import { div, span, bannerFrame, safeFrame, logoFrame, headerRow, img, SPECS, type VNode, type AssetSpec } from '../src/index.js'
 import { ACCENT, TEXT_COLOR, BOX_BG } from './colors.js'
 import { boltUrl } from './icon.js'
 import { iconBox, brandText, sloganLine } from './components.js'
@@ -26,47 +26,50 @@ export function tplOG(spec: AssetSpec = SPECS.OG): VNode {
   )
 }
 
-/** Twitter/X profile banner */
+// The network banners lay their content out in `safeFrame`: centred in what no network hides (profile picture,
+// server name, mobile crops). Sizes are picked to fit each safe box (satori cannot measure).
+
+/** Twitter/X profile banner: the photo covers the bottom left */
 export function tplTwitterBanner(): VNode {
-  return bannerFrame(SPECS.TWITTER_BANNER, { gap: 28, padding: 0 },
-    headerRow(20, iconBox(80, 46, ACCENT), brandText(60)),
-    sloganBlock(64),
+  return safeFrame(SPECS.TWITTER_BANNER, { gap: 24 },
+    headerRow(18, iconBox(64, 38, ACCENT), brandText(52)),
+    sloganBlock(52),
   )
 }
 
-/** LinkedIn banner — short and wide, so the tagline stays on one line. Laid out at 720 px wide, then scaled. */
+/** LinkedIn page cover: the page logo covers the bottom left, so the tagline sits right of it, on one line */
 export function tplLinkedIn(): VNode {
-  const s = SPECS.LINKEDIN_BANNER.width / 720
-  const px = (n: number) => Math.round(n * s)
-  return bannerFrame(SPECS.LINKEDIN_BANNER, { gap: px(10), padding: 0 },
-    headerRow(px(12), iconBox(px(48), px(30)), brandText(px(32))),
-    span({
-      fontFamily: 'Inter', fontWeight: 600, fontSize: px(22),
-      color: TEXT_COLOR, letterSpacing: -s, lineHeight: 1,
-    }, SLOGAN.join(' ')),
+  return safeFrame(SPECS.LINKEDIN_BANNER, { gap: 36 },
+    headerRow(36, iconBox(140, 88), brandText(100)),
+    span({ fontFamily: 'Inter', fontWeight: 600, fontSize: 72, color: TEXT_COLOR, letterSpacing: -2, lineHeight: 1 }, SLOGAN.join(' ')),
   )
 }
 
-/** Discord server banner */
+/** Discord server banner: Discord asks for no logo or text in it (the server name sits over its top), so just the mark */
 export function tplDiscord(): VNode {
-  return bannerFrame(SPECS.DISCORD_BANNER, { gap: 24, padding: 0 },
-    headerRow(20, iconBox(80, 50), brandText(64)),
-    sloganBlock(60),
+  return safeFrame(SPECS.DISCORD_BANNER, {}, iconBox(150, 90))
+}
+
+/** Discord bot profile banner: the picture covers the bottom left of a small popout */
+export function tplDiscordBot(): VNode {
+  return safeFrame(SPECS.DISCORD_PROFILE_BANNER, { gap: 12 },
+    headerRow(12, iconBox(48, 30), brandText(36)),
+    sloganBlock(28),
   )
 }
 
-/** YouTube channel banner — everything inside the centred safe area */
+/** YouTube channel banner: everything inside the band every screen shows */
 export function tplYouTube(): VNode {
-  return bannerFrame(SPECS.YOUTUBE_BANNER, { gap: 28, padding: 0 },
-    headerRow(24, iconBox(96, 56), brandText(72)),
-    sloganBlock(72),
+  return safeFrame(SPECS.YOUTUBE_BANNER, { gap: 24 },
+    headerRow(20, iconBox(88, 52), brandText(66)),
+    sloganBlock(56),
   )
 }
 
-/** Reddit community banner */
+/** Reddit community banner: desktop shows a thin band, so brand and tagline side by side */
 export function tplReddit(): VNode {
-  return bannerFrame(SPECS.REDDIT_BANNER, { gap: 24, padding: 0 },
-    headerRow(22, iconBox(80, 50), brandText(62)),
-    sloganBlock(56),
+  return safeFrame(SPECS.REDDIT_BANNER, { direction: 'row', gap: 48 },
+    headerRow(18, iconBox(72, 44), brandText(56)),
+    span({ fontFamily: 'Inter', fontWeight: 600, fontSize: 48, color: TEXT_COLOR, letterSpacing: -1, lineHeight: 1 }, SLOGAN.join(' ')),
   )
 }

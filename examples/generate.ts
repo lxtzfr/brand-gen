@@ -8,7 +8,7 @@ import { faviconSvg } from './icon.js'
 import { BG_RGB } from './colors.js'
 import { fonts } from './fonts.js'
 import { boltPattern } from './pattern.js'
-import { tplLogo, tplOG, tplTwitterBanner, tplLinkedIn, tplDiscord, tplReddit, tplYouTube } from './templates.js'
+import { tplLogo, tplOG, tplTwitterBanner, tplLinkedIn, tplDiscord, tplDiscordBot, tplReddit, tplYouTube } from './templates.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const OUT = resolve(__dirname, '../docs/showcase')
@@ -49,6 +49,7 @@ async function main() {
   await banner('twitter-banner.png',        SPECS.TWITTER_BANNER,        tplTwitterBanner(),                  50,  44)
   await banner('linkedin-banner.png',       SPECS.LINKEDIN_BANNER,       tplLinkedIn(),                       28,  256)
   await banner('discord-banner.png',        SPECS.DISCORD_BANNER,        tplDiscord(),                        40,  56)
+  await banner('discord-profile-banner.png', SPECS.DISCORD_PROFILE_BANNER, tplDiscordBot(),                   24,  32)
   await banner('reddit-banner.png',         SPECS.REDDIT_BANNER,         tplReddit(),                         70,  44)
   await banner('youtube-banner.png',        SPECS.YOUTUBE_BANNER,        tplYouTube(),                        120, 80)
 
