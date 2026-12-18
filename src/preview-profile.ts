@@ -90,7 +90,7 @@ export const PROFILE_CSS = `
   .files { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
   .btn.file span { font: 11px monospace; color: #64748b; font-weight: 400; }
   .field h3 { margin: 20px 0 8px; font-size: 15px; } .field h3 span { margin-left: 8px; font: 11px monospace; color: #64748b; font-weight: 400; }
-  .langs { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; max-width: 1200px; margin-bottom: 8px; }
+  .langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 600px)); gap: 16px; margin-bottom: 8px; }
   .text { border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #fff; }
   .text.over { border-color: #dc2626; }
   .text-head { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-bottom: 1px solid #e2e8f0; font: 12px monospace; }
