@@ -158,10 +158,10 @@ export function socialPreviewHtml(options: SocialPreviewOptions): string {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(options.name)} social preview</title>
 <style>${CSS}</style></head>
-<body class="zones">
+<body>
 <header><h1>${esc(options.name)} &mdash; social preview</h1>
 </header>
-<label class="float"><input type="checkbox" id="toggle" checked> Show hidden zones</label>
+<label class="float"><input type="checkbox" id="toggle"> Show hidden zones</label>
 ${extras}
 ${sections}
 <script>${PROFILE_SCRIPT}
