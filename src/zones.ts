@@ -62,8 +62,10 @@ export const NETWORKS = {
       // measured on the live page 2026-12-17, viewport 1536: header 598x199 (the whole 3:1 image, square corners); photo
       // 142 px incl. its 4 px white ring, 16 px from the left, 72 px of it over the header; the name under the photo
       desktop: { box: { width: 598, height: 199 }, radius: [0, 0, 0, 0], nameBelow: true, avatar: { size: 142, left: 16, overlap: 72, round: true } },
-      // X mobile app profile, ~390 px wide, header 3:1; photo ~80 px (2026-12)
-      mobile:  { box: { width: 390, height: 130 }, nameBelow: true, avatar: { size: 80, left: 16, overlap: 40, round: true } },
+      // the same page at 390 px wide, from its CSS (read 2026-12-19): the header keeps 3:1; the photo is 25% of the
+      // column inside its 16 px padding (desktop: 566 x 25% = 141.6, as measured), pulled up 15% of that width less its
+      // 12 px top padding (desktop: 85 - 12 = 73 px over the header); at 390: 358 x 25% = 90 px, 54 - 12 = 42 px over
+      mobile:  { box: { width: 390, height: 130 }, nameBelow: true, avatar: { size: 90, left: 16, overlap: 42, round: true } },
     },
   },
   linkedin: {
